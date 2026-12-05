@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/store.dart';
-import '../l10n/strings.dart';
-import '../services/sound.dart';
 import '../models/task.dart';
 import '../theme/app_colors.dart';
 import '../utils/dates.dart';
@@ -45,9 +43,9 @@ class _FocusScreenState extends State<FocusScreen> {
   int get _total => _minutesFor(_mode) * 60;
 
   String _label(_Mode m) => switch (m) {
-        _Mode.focus => tr('Focus'),
-        _Mode.shortBreak => tr('Short break'),
-        _Mode.longBreak => tr('Long break'),
+        _Mode.focus => 'Focus',
+        _Mode.shortBreak => 'Short break',
+        _Mode.longBreak => 'Long break',
       };
 
   @override
@@ -60,27 +58,12 @@ class _FocusScreenState extends State<FocusScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    FocusSound.stop();
     super.dispose();
-  }
-
-  String _soundLabel(String k) => switch (k) {
-        'rain' => tr('Rain'),
-        'white' => tr('White noise'),
-        'brown' => tr('Deep noise'),
-        _ => tr('Silent'),
-      };
-
-  void _setSound(String k) {
-    store.setSettings(sound: k);
-    if (_running && _mode == _Mode.focus) FocusSound.play(k);
-    setState(() {});
   }
 
   void _start() {
     _endAt = DateTime.now().add(Duration(seconds: _remaining));
     _timer = Timer.periodic(const Duration(milliseconds: 250), (_) => _tick());
-    if (_mode == _Mode.focus) FocusSound.play(store.focusSound);
     HapticFeedback.selectionClick();
     setState(() {});
   }
@@ -99,14 +82,12 @@ class _FocusScreenState extends State<FocusScreen> {
   void _pause() {
     _timer?.cancel();
     _timer = null;
-    FocusSound.stop();
     setState(() {});
   }
 
   void _setMode(_Mode m) {
     _timer?.cancel();
     _timer = null;
-    FocusSound.stop();
     setState(() {
       _mode = m;
       _remaining = _total;
@@ -140,10 +121,10 @@ class _FocusScreenState extends State<FocusScreen> {
       _sessions++;
       store.addFocus(_task, _minutesFor(_Mode.focus));
       _setMode(_sessions % 4 == 0 ? _Mode.longBreak : _Mode.shortBreak);
-      if (mounted) toast(context, tr('Session done. Take a short break.'));
+      if (mounted) toast(context, 'Session done. Take a short break.');
     } else {
       _setMode(_Mode.focus);
-      if (mounted) toast(context, tr('Break is over. Ready for the next one?'));
+      if (mounted) toast(context, 'Break is over. Ready for the next one?');
     }
   }
 
@@ -173,9 +154,9 @@ class _FocusScreenState extends State<FocusScreen> {
     final open = store.sortTasks(store.tasks.where((t) => !t.done));
     final id = await pickOption<String>(
       context,
-      tr('What are you working on?'),
+      'What are you working on?',
       [
-        OptionItem('', tr('No task'), icon: Icons.remove_circle_outline_rounded),
+        const OptionItem('', 'No task', icon: Icons.remove_circle_outline_rounded),
         for (final t in open) OptionItem(t.id, t.title, subtitle: dueLabel(t), icon: Icons.circle, color: Color(store.listById(t.listId).color)),
       ],
       _taskId ?? '',
@@ -189,11 +170,11 @@ class _FocusScreenState extends State<FocusScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: c.card,
-        title: Text(tr('Stop this session?')),
-        content: Text(tr('The timer is still running. Minutes you already focused will be saved.')),
+        title: const Text('Stop this session?'),
+        content: const Text('The timer is still running. Minutes you already focused will be saved.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Keep going'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Stop'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep going')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Stop')),
         ],
       ),
     );
@@ -227,11 +208,11 @@ class _FocusScreenState extends State<FocusScreen> {
           surfaceTintColor: Colors.transparent,
           foregroundColor: c.ink,
           centerTitle: true,
-          title: Text(tr('Session {n} of 4', {'n': (_sessions % 4) + 1}),
+          title: Text('Session ${(_sessions % 4) + 1} of 4',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c.muted)),
           actions: [
             IconButton(
-              tooltip: tr('Timer lengths'),
+              tooltip: 'Timer lengths',
               onPressed: _running ? null : _customize,
               icon: const Icon(Icons.tune_rounded),
             ),
@@ -284,10 +265,10 @@ class _FocusScreenState extends State<FocusScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(task == null ? tr('No task selected') : tr('Working on'),
+                                      Text(task == null ? 'No task selected' : 'Working on',
                                           style: TextStyle(fontSize: 12, color: c.muted, fontWeight: FontWeight.w600)),
                                       const SizedBox(height: 2),
-                                      Text(task?.title ?? tr('Tap to choose a task'),
+                                      Text(task?.title ?? 'Tap to choose a task',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.ink)),
@@ -333,7 +314,7 @@ class _FocusScreenState extends State<FocusScreen> {
                                       ),
                                       const SizedBox(height: 8),
                                       Text(
-                                        _running ? tr('Ends at {time}', {'time': fmtTime(ends)}) : (_fresh ? _label(_mode) : tr('Paused')),
+                                        _running ? 'Ends at ${fmtTime(ends)}' : (_fresh ? _label(_mode) : 'Paused'),
                                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.muted),
                                       ),
                                     ],
@@ -350,7 +331,7 @@ class _FocusScreenState extends State<FocusScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                _RoundIcon(icon: Icons.remove_rounded, label: tr('Five minutes less'), onTap: _fresh ? () => _adjust(-5) : null),
+                                _RoundIcon(icon: Icons.remove_rounded, label: 'Five minutes less', onTap: _fresh ? () => _adjust(-5) : null),
                                 const SizedBox(width: 10),
                                 InkWell(
                                   borderRadius: BorderRadius.circular(14),
@@ -360,12 +341,12 @@ class _FocusScreenState extends State<FocusScreen> {
                                     padding: const EdgeInsets.symmetric(horizontal: 18),
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(14)),
-                                    child: Text(tr('{n} min', {'n': _minutesFor(_mode)}),
+                                    child: Text('${_minutesFor(_mode)} min',
                                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: c.ink)),
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                _RoundIcon(icon: Icons.add_rounded, label: tr('Five minutes more'), onTap: _fresh ? () => _adjust(5) : null),
+                                _RoundIcon(icon: Icons.add_rounded, label: 'Five minutes more', onTap: _fresh ? () => _adjust(5) : null),
                               ],
                             ),
                           ),
@@ -388,29 +369,15 @@ class _FocusScreenState extends State<FocusScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 18),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            Icon(Icons.graphic_eq_rounded, size: 20, color: c.muted),
-                            const SizedBox(width: 8),
-                            for (final k in FocusSound.choices) ...[
-                              ChoicePill(label: _soundLabel(k), selected: store.focusSound == k, onTap: () => _setSound(k)),
-                              const SizedBox(width: 8),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 24),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _RoundIcon(icon: Icons.replay_rounded, label: tr('Reset'), big: true, onTap: () => _setMode(_mode)),
+                          _RoundIcon(icon: Icons.replay_rounded, label: 'Reset', big: true, onTap: () => _setMode(_mode)),
                           const SizedBox(width: 26),
                           Semantics(
                             button: true,
-                            label: _running ? tr('Pause') : tr('Start'),
+                            label: _running ? 'Pause' : 'Start',
                             child: Material(
                               color: c.orange,
                               borderRadius: BorderRadius.circular(30),
@@ -427,7 +394,7 @@ class _FocusScreenState extends State<FocusScreen> {
                             ),
                           ),
                           const SizedBox(width: 26),
-                          _RoundIcon(icon: Icons.skip_next_rounded, label: tr('Skip'), big: true, onTap: _skip),
+                          _RoundIcon(icon: Icons.skip_next_rounded, label: 'Skip', big: true, onTap: _skip),
                         ],
                       ),
                     ],
@@ -489,17 +456,17 @@ class _DurationSheetState extends State<_DurationSheet> {
           children: [
             Expanded(child: Text(label, style: TextStyle(fontWeight: FontWeight.w700, color: c.ink))),
             IconButton(
-              tooltip: tr('Less'),
+              tooltip: 'Less',
               onPressed: value > min ? () => onChanged(value - 1) : null,
               icon: const Icon(Icons.remove_rounded),
             ),
             SizedBox(
               width: 64,
-              child: Text(tr('{n} min', {'n': value}),
+              child: Text('$value min',
                   textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
             ),
             IconButton(
-              tooltip: tr('More'),
+              tooltip: 'More',
               onPressed: value < max ? () => onChanged(value + 1) : null,
               icon: const Icon(Icons.add_rounded),
             ),
@@ -512,7 +479,7 @@ class _DurationSheetState extends State<_DurationSheet> {
           divisions: max - min,
           activeColor: c.orange,
           inactiveColor: c.raised,
-          label: tr('{n} min', {'n': value}),
+          label: '$value min',
           onChanged: (v) => onChanged(v.round()),
         ),
       ],
@@ -529,17 +496,17 @@ class _DurationSheetState extends State<_DurationSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(tr('Timer lengths'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: c.ink)),
+            Text('Timer lengths', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: c.ink)),
             const SizedBox(height: 4),
-            Text(tr('Set any length you like. It is saved for next time.'), style: TextStyle(color: c.muted)),
+            Text('Set any length you like. It is saved for next time.', style: TextStyle(color: c.muted)),
             const SizedBox(height: 12),
-            _row(tr('Focus'), store.focusMinutes, 1, 180, (v) => setState(() => store.setFocusDurations(focus: v))),
-            _row(tr('Short break'), store.shortBreakMinutes, 1, 60, (v) => setState(() => store.setFocusDurations(shortBreak: v))),
-            _row(tr('Long break'), store.longBreakMinutes, 1, 90, (v) => setState(() => store.setFocusDurations(longBreak: v))),
+            _row('Focus', store.focusMinutes, 1, 180, (v) => setState(() => store.setFocusDurations(focus: v))),
+            _row('Short break', store.shortBreakMinutes, 1, 60, (v) => setState(() => store.setFocusDurations(shortBreak: v))),
+            _row('Long break', store.longBreakMinutes, 1, 90, (v) => setState(() => store.setFocusDurations(longBreak: v))),
             const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: BigButton(label: tr('Done'), onPressed: () => Navigator.pop(context)),
+              child: BigButton(label: 'Done', onPressed: () => Navigator.pop(context)),
             ),
           ],
         ),

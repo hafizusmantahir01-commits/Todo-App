@@ -8,10 +8,8 @@ import '../theme/app_colors.dart';
 import '../utils/dates.dart';
 import '../utils/prayer_times.dart';
 import '../widgets/common.dart';
-import '../services/native.dart';
 import 'quick_add_sheet.dart';
 import 'task_detail_screen.dart';
-import '../l10n/strings.dart';
 
 /// Week strip plus a time-block view of one day, with prayer times and free slots.
 class PlannerScreen extends StatefulWidget {
@@ -30,68 +28,13 @@ class _PlannerScreenState extends State<PlannerScreen> {
   static const _hourH = 60.0;
   static const _labelW = 54.0;
 
-  final Map<String, List<PhoneEvent>> _events = {};
-
   @override
   void initState() {
     super.initState();
     _selected = dayStart(DateTime.now());
-    _loadEvents();
-    store.addListener(_onStore);
   }
 
-  @override
-  void dispose() {
-    store.removeListener(_onStore);
-    super.dispose();
-  }
-
-  bool _calendarWasOn = false;
-
-  void _onStore() {
-    if (store.calendarOn && !_calendarWasOn) _loadEvents();
-    _calendarWasOn = store.calendarOn;
-  }
-
-  void _select(DateTime d) {
-    setState(() => _selected = dayStart(d));
-    _loadEvents();
-  }
-
-  Future<void> _showMore(List<Object> items) async {
-    final id = await pickOption<String>(
-      context,
-      tr('At the same time'),
-      [
-        for (final o in items)
-          if (o is Task)
-            OptionItem(o.id, o.title, subtitle: fmtTime(o.due!), icon: Icons.circle, color: Color(store.listById(o.listId).color))
-          else if (o is PhoneEvent)
-            OptionItem('', o.title, subtitle: '${fmtTime(o.start)} · ${tr('From your phone calendar')}', icon: Icons.event_rounded),
-      ],
-      null,
-    );
-    if (id == null || id.isEmpty || !mounted) return;
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => TaskDetailScreen(taskId: id)));
-  }
-
-  /// Loads the whole week around the selected day from the phone's calendar.
-  Future<void> _loadEvents() async {
-    _calendarWasOn = store.calendarOn;
-    if (!store.calendarOn) return;
-    final start = _weekStart;
-    final end = DateTime(start.year, start.month, start.day + 7);
-    final list = await Native.calendarEvents(start, end);
-    if (!mounted) return;
-    setState(() {
-      for (var i = 0; i < 7; i++) {
-        final d = DateTime(start.year, start.month, start.day + i);
-        _events[dayKey(d)] = list.where((e) => sameDay(e.start, d) || (e.start.isBefore(d) && e.end.isAfter(d))).toList();
-      }
-    });
-  }
-
-  DateTime get _weekStart => store.startOfWeek(_selected);
+  DateTime get _weekStart => DateTime(_selected.year, _selected.month, _selected.day - (_selected.weekday - 1));
 
   double _y(DateTime t) {
     final mins = (t.hour - _startHour) * 60 + t.minute;
@@ -101,7 +44,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
   Future<void> _planUntimed(List<Task> untimed) async {
     final id = await pickOption<String>(
       context,
-      tr('Give a task a time'),
+      'Give a task a time',
       [for (final t in untimed) OptionItem(t.id, t.title, icon: Icons.circle, color: Color(store.listById(t.listId).color))],
       null,
     );
@@ -112,7 +55,6 @@ class _PlannerScreenState extends State<PlannerScreen> {
     if (tm == null) return;
     final d = t.due ?? _selected;
     t.due = DateTime(d.year, d.month, d.day, tm.hour, tm.minute);
-    if (t.reminderMinutes < 0 && store.remindersOn) t.reminderMinutes = store.defaultReminder;
     t.hasTime = true;
     store.updateTask(t);
   }
@@ -131,60 +73,22 @@ class _PlannerScreenState extends State<PlannerScreen> {
         final pt = store.prayersFor(_selected);
         final isToday = sameDay(_selected, now);
 
-        // Phone calendar events for this day (when turned on).
-        final events = store.calendarOn ? (_events[dayKey(_selected)] ?? const <PhoneEvent>[]) : const <PhoneEvent>[];
-        final timedEvents = events.where((e) => !e.allDay).toList();
-        final allDay = events.where((e) => e.allDay).toList();
-
-        // Side-by-side layout for blocks that overlap (tasks and events together).
-        // A block is at least 40 minutes tall on screen, so that is used for overlap too.
-        DateTime visualEnd(DateTime start, DateTime end) {
-          final minEnd = start.add(const Duration(minutes: 40));
-          return end.isAfter(minEnd) ? end : minEnd;
+        // Lanes for overlapping blocks.
+        final laneEnds = <DateTime>[];
+        final lanes = <Task, int>{};
+        for (final t in timed) {
+          final start = t.due!;
+          final end = start.add(Duration(minutes: t.durationMinutes));
+          var lane = laneEnds.indexWhere((e) => !e.isAfter(start));
+          if (lane == -1) {
+            lane = laneEnds.length;
+            laneEnds.add(end);
+          } else {
+            laneEnds[lane] = end;
+          }
+          lanes[t] = lane;
         }
-        final entries = <(DateTime, DateTime, Object)>[
-          for (final t in timed) (t.due!, visualEnd(t.due!, t.due!.add(Duration(minutes: t.durationMinutes))), t),
-          for (final e in timedEvents) (e.start, visualEnd(e.start, e.end), e),
-        ]..sort((a, b) => a.$1.compareTo(b.$1));
-        final laneOf = <Object, int>{};
-        final colsOf = <Object, int>{};
-        final hidden = <Object>{};
-        final more = <(DateTime, List<Object>)>[];
-        var i = 0;
-        while (i < entries.length) {
-          // Collect one group of blocks that touch each other in time.
-          var groupEnd = entries[i].$2;
-          final group = [entries[i]];
-          var j = i + 1;
-          while (j < entries.length && entries[j].$1.isBefore(groupEnd)) {
-            group.add(entries[j]);
-            if (entries[j].$2.isAfter(groupEnd)) groupEnd = entries[j].$2;
-            j++;
-          }
-          final laneEnds = <DateTime>[];
-          for (final en in group) {
-            var lane = laneEnds.indexWhere((e) => !e.isAfter(en.$1));
-            if (lane == -1) {
-              lane = laneEnds.length;
-              laneEnds.add(en.$2);
-            } else {
-              laneEnds[lane] = en.$2;
-            }
-            laneOf[en.$3] = lane;
-          }
-          // At most three columns; anything beyond goes behind a "+N more" button.
-          final cols = math.min(3, laneEnds.length);
-          final extra = <Object>[];
-          for (final en in group) {
-            colsOf[en.$3] = cols;
-            if (laneEnds.length > 3 && laneOf[en.$3]! >= 2) {
-              hidden.add(en.$3);
-              extra.add(en.$3);
-            }
-          }
-          if (extra.isNotEmpty) more.add((group.first.$1, extra));
-          i = j;
-        }
+        final laneCount = math.max(1, math.min(3, laneEnds.length));
 
         // Free slots of an hour or more between 8 AM and 10 PM.
         final free = <(DateTime, int)>[];
@@ -195,8 +99,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
         final dayEnd = DateTime(_selected.year, _selected.month, _selected.day, 22);
         final busy = [
           for (final t in timed.where((t) => !t.done)) (t.due!, t.due!.add(Duration(minutes: t.durationMinutes))),
-          for (final e in timedEvents) (e.start, e.end),
-        ]..sort((a, b) => a.$1.compareTo(b.$1));
+        ];
         for (final b in busy) {
           if (b.$1.difference(cursor).inMinutes >= 60) free.add((cursor, b.$1.difference(cursor).inMinutes));
           if (b.$2.isAfter(cursor)) cursor = b.$2;
@@ -209,23 +112,23 @@ class _PlannerScreenState extends State<PlannerScreen> {
             Row(
               children: [
                 Expanded(
-                  child: Text('${monthName(_selected.month)} ${_selected.year}',
+                  child: Text('${monthsLong[_selected.month - 1]} ${_selected.year}',
                       style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: c.ink, height: 1.2)),
                 ),
                 if (!isToday)
                   TextButton(
-                    onPressed: () => _select(dayStart(now)),
+                    onPressed: () => setState(() => _selected = dayStart(now)),
                     style: TextButton.styleFrom(foregroundColor: c.orangeText),
-                    child: Text(tr('Today')),
+                    child: const Text('Today'),
                   ),
                 IconButton(
-                  tooltip: tr('Previous week'),
-                  onPressed: () => _select(DateTime(_selected.year, _selected.month, _selected.day - 7)),
+                  tooltip: 'Previous week',
+                  onPressed: () => setState(() => _selected = DateTime(_selected.year, _selected.month, _selected.day - 7)),
                   icon: Icon(Icons.chevron_left_rounded, color: c.ink),
                 ),
                 IconButton(
-                  tooltip: tr('Next week'),
-                  onPressed: () => _select(DateTime(_selected.year, _selected.month, _selected.day + 7)),
+                  tooltip: 'Next week',
+                  onPressed: () => setState(() => _selected = DateTime(_selected.year, _selected.month, _selected.day + 7)),
                   icon: Icon(Icons.chevron_right_rounded, color: c.ink),
                 ),
               ],
@@ -234,7 +137,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
             Row(
               children: [
                 for (final d in week) ...[
-                  Expanded(child: _DayChip(day: d, selected: sameDay(d, _selected), onTap: () => _select(d))),
+                  Expanded(child: _DayChip(day: d, selected: sameDay(d, _selected), onTap: () => setState(() => _selected = d))),
                   if (d != week.last) const SizedBox(width: 6),
                 ],
               ],
@@ -259,9 +162,9 @@ class _PlannerScreenState extends State<PlannerScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(trn(untimed.length, '1 task without a time', '{n} tasks without a time'),
+                          Text(untimed.length == 1 ? '1 task without a time' : '${untimed.length} tasks without a time',
                               style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
-                          Text(tr('Tap to give them a slot'), style: TextStyle(fontSize: 12.5, color: c.muted)),
+                          Text('Tap to give them a slot', style: TextStyle(fontSize: 12.5, color: c.muted)),
                         ],
                       ),
                     ),
@@ -271,31 +174,12 @@ class _PlannerScreenState extends State<PlannerScreen> {
               ),
               const SizedBox(height: 12),
             ],
-            if (allDay.isNotEmpty) ...[
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final e in allDay)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                      decoration: BoxDecoration(
-                        color: c.card,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Color(e.color), width: 1.5),
-                      ),
-                      child: IconText(icon: Icons.event_rounded, text: '${tr('All day')}: ${e.title}', color: c.ink),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-            ],
             AppCard(
               padding: const EdgeInsets.fromLTRB(0, 14, 12, 14),
               child: LayoutBuilder(
                 builder: (context, box) {
                   final width = box.maxWidth;
-                  double colW(Object o) => (width - _labelW - 6) / (colsOf[o] ?? 1);
+                  final colW = (width - _labelW - 6) / laneCount;
                   final height = (_endHour - _startHour) * _hourH;
                   return SizedBox(
                     height: height,
@@ -355,29 +239,13 @@ class _PlannerScreenState extends State<PlannerScreen> {
                               ),
                             ),
                           ),
-                        for (final e in timedEvents.where((e) => !hidden.contains(e)))
+                        for (final t in timed)
                           Positioned(
-                            left: _labelW + (laneOf[e] ?? 0) * colW(e),
-                            width: colW(e) - 4,
-                            top: _y(e.start) + 1,
-                            height: math.max(38.0, e.end.difference(e.start).inMinutes / 60 * _hourH - 3),
-                            child: _EventBlock(event: e),
-                          ),
-                        for (final t in timed.where((t) => !hidden.contains(t)))
-                          Positioned(
-                            left: _labelW + (laneOf[t] ?? 0) * colW(t),
-                            width: colW(t) - 4,
+                            left: _labelW + (lanes[t] ?? 0).clamp(0, laneCount - 1) * colW,
+                            width: colW - 4,
                             top: _y(t.due!) + 1,
                             height: math.max(38.0, t.durationMinutes / 60 * _hourH - 3),
                             child: _Block(task: t),
-                          ),
-                        for (final m in more)
-                          Positioned(
-                            left: _labelW + 2 * ((width - _labelW - 6) / 3),
-                            width: (width - _labelW - 6) / 3 - 4,
-                            top: _y(m.$1) + 1,
-                            height: 38,
-                            child: _MoreChip(count: m.$2.length, onTap: () => _showMore(m.$2)),
                           ),
                         if (isToday && now.hour >= _startHour)
                           Positioned(
@@ -420,12 +288,12 @@ class _DayChip extends StatelessWidget {
     final count = store.tasks.where((t) => !t.done && t.due != null && sameDay(t.due!, day)).length;
     final load = (count / 6).clamp(0.0, 1.0);
     final isToday = sameDay(day, DateTime.now());
-    final bg = selected ? c.sel : c.card;
-    final fg = selected ? c.onSel : c.ink;
+    final bg = selected ? c.inv : c.card;
+    final fg = selected ? c.onInv : c.ink;
     return Semantics(
       button: true,
       selected: selected,
-      label: '${fmtLongDate(day)}, ${trn(count, '1 task', '{n} tasks')}',
+      label: '${fmtLongDate(day)}, $count tasks',
       child: Material(
         color: bg,
         shape: RoundedRectangleBorder(
@@ -440,7 +308,7 @@ class _DayChip extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(dayShort(day.weekday),
+                Text(weekdaysShort[day.weekday - 1],
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: fg.withValues(alpha: 0.75), height: 1)),
                 const SizedBox(height: 6),
                 Text('${day.day}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: fg, height: 1)),
@@ -448,13 +316,13 @@ class _DayChip extends StatelessWidget {
                 Container(
                   width: 22,
                   height: 4,
-                  decoration: BoxDecoration(color: selected ? c.onSel.withValues(alpha: 0.25) : c.line, borderRadius: BorderRadius.circular(2)),
+                  decoration: BoxDecoration(color: selected ? c.invLine : c.line, borderRadius: BorderRadius.circular(2)),
                   alignment: Alignment.centerLeft,
                   child: FractionallySizedBox(
                     widthFactor: load,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: selected ? c.onSel : (load > 0.66 ? c.orange : c.ink),
+                        color: load > 0.66 ? c.orange : (selected ? c.onInv : c.ink),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -536,69 +404,8 @@ class _FreeSlot extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Center(
-          child: Text(tr('Free {time} · tap to plan', {'time': fmtMinutes(minutes)}),
+          child: Text('Free ${fmtMinutes(minutes)} · tap to plan',
               style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.muted, height: 1.2)),
-        ),
-      ),
-    );
-  }
-}
-
-class _EventBlock extends StatelessWidget {
-  const _EventBlock({required this.event});
-
-  final PhoneEvent event;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.c;
-    return Material(
-      color: c.raised,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Color(event.color), width: 1.5),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => toast(context, tr('From your phone calendar')),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Row(
-            children: [
-              Icon(Icons.event_rounded, size: 15, color: Color(event.color)),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(event.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.ink, height: 1.2)),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MoreChip extends StatelessWidget {
-  const _MoreChip({required this.count, required this.onTap});
-
-  final int count;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.c;
-    return Material(
-      color: c.inv,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Center(
-          child: Text(tr('+{n} more', {'n': count}),
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: c.onInv, height: 1)),
         ),
       ),
     );

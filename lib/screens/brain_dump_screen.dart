@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/store.dart';
-import '../l10n/strings.dart';
 import '../models/task.dart';
 import '../theme/app_colors.dart';
 import '../utils/smart_parser.dart';
@@ -58,7 +57,6 @@ class _BrainDumpScreenState extends State<BrainDumpScreen> {
         energy: p.energy ?? Energy.medium,
         due: p.due,
         hasTime: p.hasTime,
-        reminderMinutes: p.hasTime && store.remindersOn ? store.defaultReminder : -1,
         repeat: p.repeat ?? Repeat.none,
         tags: List.of(p.tags),
       ));
@@ -68,7 +66,7 @@ class _BrainDumpScreenState extends State<BrainDumpScreen> {
     HapticFeedback.mediumImpact();
     final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
-    messenger.showSnackBar(SnackBar(content: Text(trn(tasks.length, '1 task added', '{n} tasks added'))));
+    messenger.showSnackBar(SnackBar(content: Text('${tasks.length} tasks added')));
   }
 
   @override
@@ -85,7 +83,7 @@ class _BrainDumpScreenState extends State<BrainDumpScreen> {
         appBar: AppBar(
           backgroundColor: c.bg,
           surfaceTintColor: Colors.transparent,
-          title: Text(_preview ? tr('Review tasks') : tr('Brain dump'), style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
+          title: Text(_preview ? 'Review tasks' : 'Brain dump', style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
         ),
         body: SafeArea(
           child: Padding(
@@ -94,7 +92,7 @@ class _BrainDumpScreenState extends State<BrainDumpScreen> {
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(tr('Untick anything you don’t want.'), style: TextStyle(color: c.muted)),
+                      Text('Untick anything you don’t want.', style: TextStyle(color: c.muted)),
                       const SizedBox(height: 12),
                       Expanded(
                         child: ListView.separated(
@@ -104,9 +102,9 @@ class _BrainDumpScreenState extends State<BrainDumpScreen> {
                             final p = _items[i];
                             final details = <String>[
                               if (p.due != null) dueLabel(Task(id: '', title: '', due: p.due, hasTime: p.hasTime)),
-                              if (p.anchor != null) anchorLabel(p.anchor!),
+                              if (p.anchor != null) p.anchor!,
                               if (p.listName != null) p.listName!,
-                              if (p.priority != null) tr('{p} priority', {'p': p.priority!.label}),
+                              if (p.priority != null) '${p.priority!.label} priority',
                               if (p.repeat != null) p.repeat!.label,
                             ];
                             return AppCard(
@@ -138,18 +136,18 @@ class _BrainDumpScreenState extends State<BrainDumpScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      BigButton(label: trn(count, 'Add 1 task', 'Add {n} tasks'), onPressed: count == 0 ? null : _addAll),
+                      BigButton(label: count == 1 ? 'Add 1 task' : 'Add $count tasks', onPressed: count == 0 ? null : _addAll),
                       TextButton(
                         onPressed: () => setState(() => _preview = false),
                         style: TextButton.styleFrom(foregroundColor: c.orangeText),
-                        child: Text(tr('Edit text')),
+                        child: const Text('Edit text'),
                       ),
                     ],
                   )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(tr('Empty your head. One thing per line. Dates, times, prayers and #lists are understood.'),
+                      Text('Empty your head. One thing per line. Dates, times, prayers and #lists are understood.',
                           style: TextStyle(color: c.muted, height: 1.45)),
                       const SizedBox(height: 12),
                       Expanded(
@@ -164,8 +162,8 @@ class _BrainDumpScreenState extends State<BrainDumpScreen> {
                           style: TextStyle(color: c.ink, height: 1.5, fontSize: 15.5),
                           onChanged: (_) => setState(() {}),
                           decoration: InputDecoration(
-                            hintText: tr(
-                                'pay electricity bill tomorrow\ncall mom after Maghrib\nsubmit assignment friday #Study !high\nmilk and eggs #Shopping'),
+                            hintText:
+                                'bijli ka bill jama karna kal\nammi ko call Maghrib ke baad\nassignment submit juma #Study !high\ndoodh aur anday #Shopping',
                             hintStyle: TextStyle(color: c.muted),
                             filled: true,
                             fillColor: c.card,
@@ -175,7 +173,7 @@ class _BrainDumpScreenState extends State<BrainDumpScreen> {
                       ),
                       const SizedBox(height: 12),
                       BigButton(
-                        label: tr('Turn into tasks'),
+                        label: 'Turn into tasks',
                         icon: Icons.auto_awesome_rounded,
                         onPressed: _ctrl.text.trim().isEmpty ? null : _parse,
                       ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/strings.dart';
 import '../data/store.dart';
 import '../models/task.dart';
 import '../theme/app_colors.dart';
@@ -67,7 +66,7 @@ class _SearchScreenState extends State<SearchScreen> {
               textInputAction: TextInputAction.search,
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: c.ink),
               decoration: InputDecoration(
-                hintText: tr('Search tasks, notes, #tags'),
+                hintText: 'Search tasks, notes, #tags',
                 hintStyle: TextStyle(color: c.muted, fontWeight: FontWeight.w500),
                 border: InputBorder.none,
               ),
@@ -75,7 +74,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
             actions: [
               if (_q.text.isNotEmpty)
-                IconButton(tooltip: tr('Clear'), icon: const Icon(Icons.close_rounded), onPressed: () => setState(_q.clear)),
+                IconButton(tooltip: 'Clear', icon: const Icon(Icons.close_rounded), onPressed: () => setState(_q.clear)),
             ],
           ),
           body: ListView(
@@ -85,11 +84,11 @@ class _SearchScreenState extends State<SearchScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    ChoicePill(label: tr('High priority'), selected: _high, onTap: () => setState(() => _high = !_high)),
+                    ChoicePill(label: 'High priority', selected: _high, onTap: () => setState(() => _high = !_high)),
                     const SizedBox(width: 8),
-                    ChoicePill(label: tr('Next 7 days'), selected: _week, onTap: () => setState(() => _week = !_week)),
+                    ChoicePill(label: 'Next 7 days', selected: _week, onTap: () => setState(() => _week = !_week)),
                     const SizedBox(width: 8),
-                    ChoicePill(label: tr('Include done'), selected: _done, onTap: () => setState(() => _done = !_done)),
+                    ChoicePill(label: 'Include done', selected: _done, onTap: () => setState(() => _done = !_done)),
                   ],
                 ),
               ),
@@ -112,15 +111,15 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
               const SizedBox(height: 12),
               if (!active)
-                EmptyState(
+                const EmptyState(
                   icon: Icons.search_rounded,
-                  title: tr('Find anything'),
-                  message: tr('Search by words, #tags or notes, or tap a filter.'),
+                  title: 'Find anything',
+                  message: 'Search by words, #tags or notes, or tap a filter.',
                 )
               else if (results.isEmpty)
-                EmptyState(icon: Icons.search_off_rounded, title: tr('No matches'), message: tr('Try another word or remove a filter.'))
+                const EmptyState(icon: Icons.search_off_rounded, title: 'No matches', message: 'Try another word or remove a filter.')
               else ...[
-                SectionTitle(trn(results.length, '1 result', '{n} results')),
+                SectionTitle(results.length == 1 ? '1 result' : '${results.length} results'),
                 for (final t in results) TaskTile(task: t),
               ],
             ],

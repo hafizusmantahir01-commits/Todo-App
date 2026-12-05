@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/store.dart';
-import '../l10n/strings.dart';
-import '../services/notifications.dart';
 import '../models/task.dart';
 import '../theme/app_colors.dart';
 import '../utils/dates.dart';
@@ -47,14 +45,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: c.card,
-        title: Text(tr('Delete this task?')),
-        content: Text(tr('“{title}” will be removed.', {'title': t.title})),
+        title: const Text('Delete this task?'),
+        content: Text('"${t.title}" will be removed.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: c.danger, foregroundColor: Colors.white),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(tr('Delete')),
+            child: const Text('Delete'),
           ),
         ],
       ),
@@ -64,24 +62,21 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     final index = store.deleteTask(t);
     Navigator.of(context).pop();
     messenger.showSnackBar(SnackBar(
-      content: Text(tr('Task deleted')),
-      action: SnackBarAction(label: tr('Undo'), onPressed: () => store.restoreTask(t, index)),
-      // Hide by itself after a few seconds, even with the Undo button.
-      persist: false,
-      duration: const Duration(seconds: 3),
+      content: const Text('Task deleted'),
+      action: SnackBarAction(label: 'Undo', onPressed: () => store.restoreTask(t, index)),
     ));
   }
 
   Future<void> _editDue(Task t) async {
     final n = DateTime.now();
-    final choice = await pickOption<String>(context, tr('When'), [
-      OptionItem('today', tr('Today'), icon: Icons.today_rounded),
-      OptionItem('tomorrow', tr('Tomorrow'), icon: Icons.wb_sunny_outlined),
-      OptionItem('week', tr('Next week'), icon: Icons.date_range_rounded),
-      OptionItem('pick', tr('Pick a date'), icon: Icons.event_rounded),
-      if (t.due != null) OptionItem('time', tr('Set a time'), icon: Icons.schedule_rounded),
-      if (t.due != null && t.hasTime) OptionItem('notime', tr('Remove time'), icon: Icons.timer_off_outlined),
-      if (t.due != null) OptionItem('clear', tr('No date'), icon: Icons.event_busy_rounded),
+    final choice = await pickOption<String>(context, 'When', [
+      const OptionItem('today', 'Today', icon: Icons.today_rounded),
+      const OptionItem('tomorrow', 'Tomorrow', icon: Icons.wb_sunny_outlined),
+      const OptionItem('week', 'Next week', icon: Icons.date_range_rounded),
+      const OptionItem('pick', 'Pick a date', icon: Icons.event_rounded),
+      if (t.due != null) const OptionItem('time', 'Set a time', icon: Icons.schedule_rounded),
+      if (t.due != null && t.hasTime) const OptionItem('notime', 'Remove time', icon: Icons.timer_off_outlined),
+      if (t.due != null) const OptionItem('clear', 'No date', icon: Icons.event_busy_rounded),
     ], null);
     if (!mounted || choice == null) return;
     switch (choice) {
@@ -107,7 +102,6 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
         );
         if (tm != null) {
           t.due = DateTime(base.year, base.month, base.day, tm.hour, tm.minute);
-          if (!t.hasTime && t.reminderMinutes < 0 && store.remindersOn) t.reminderMinutes = store.defaultReminder;
           t.hasTime = true;
           store.updateTask(t);
         }
@@ -128,16 +122,16 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: c.card,
-        title: Text(tr('Add a tag')),
+        title: const Text('Add a tag'),
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          decoration: InputDecoration(prefixText: '#', hintText: tr('exam')),
+          decoration: const InputDecoration(prefixText: '#', hintText: 'exam'),
           onSubmitted: (v) => Navigator.pop(ctx, v),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(tr('Add'))),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Add')),
         ],
       ),
     );
@@ -167,7 +161,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
         if (t == null) {
           return Scaffold(
             appBar: AppBar(backgroundColor: c.bg),
-            body: EmptyState(icon: Icons.delete_outline, title: tr('Task not found'), message: tr('This task was deleted.')),
+            body: const EmptyState(icon: Icons.delete_outline, title: 'Task not found', message: 'This task was deleted.'),
           );
         }
         final list = store.listById(t.listId);
@@ -195,17 +189,17 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                           Row(
                             children: [
                               IconButton(
-                                tooltip: tr('Back'),
+                                tooltip: 'Back',
                                 onPressed: () => Navigator.of(context).maybePop(),
-                                icon: Icon(Icons.arrow_back_rounded, color: c.onPeach),
+                                icon: Icon(Icons.arrow_back_rounded, color: c.ink),
                               ),
                               Expanded(
                                 child: Center(child: IconText(dot: listColor, text: list.name, color: c.peachText, size: 13.5)),
                               ),
                               IconButton(
-                                tooltip: tr('Delete task'),
+                                tooltip: 'Delete task',
                                 onPressed: () => _delete(t),
-                                icon: Icon(Icons.delete_outline_rounded, color: c.onPeach),
+                                icon: Icon(Icons.delete_outline_rounded, color: c.ink),
                               ),
                             ],
                           ),
@@ -236,10 +230,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                         fontWeight: FontWeight.w800,
                                         letterSpacing: -0.5,
                                         height: 1.25,
-                                        color: c.onPeach,
+                                        color: c.ink,
                                         decoration: t.done ? TextDecoration.lineThrough : null,
                                       ),
-                                      decoration: InputDecoration.collapsed(hintText: tr('Task title')),
+                                      decoration: const InputDecoration.collapsed(hintText: 'Task title'),
                                       onChanged: (v) {
                                         if (v.trim().isEmpty) return;
                                         t.title = v.trim();
@@ -259,8 +253,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                               runSpacing: 8,
                               children: [
                                 _Badge(text: dueLabel(t), color: c.card, fg: overdue ? c.orangeText : c.ink),
-                                if (t.priority == Priority.high) _Badge(text: tr('High priority'), color: c.inv, fg: c.onInv),
-                                if (t.pinned) _Badge(text: tr('Top 3 today'), color: c.orange, fg: c.onOrange),
+                                if (t.priority == Priority.high) _Badge(text: 'High priority', color: c.inv, fg: c.onInv),
+                                if (t.pinned) _Badge(text: 'Top 3 today', color: c.orange, fg: c.onOrange),
                                 if (t.repeat != Repeat.none) _Badge(text: t.repeat.label, color: c.card, fg: c.ink),
                               ],
                             ),
@@ -280,8 +274,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                               children: [
                                 Padding(
                                   padding: const EdgeInsets.only(right: 8),
-                                  child: SectionTitle(tr('Steps'),
-                                      note: t.subtasks.isEmpty ? null : tr('{a} of {b}', {'a': t.subDone, 'b': t.subtasks.length})),
+                                  child: SectionTitle('Steps',
+                                      note: t.subtasks.isEmpty ? null : '${t.subDone} of ${t.subtasks.length}'),
                                 ),
                                 if (t.subtasks.isNotEmpty)
                                   Padding(
@@ -309,7 +303,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                         ),
                                       ),
                                       IconButton(
-                                        tooltip: tr('Remove step'),
+                                        tooltip: 'Remove step',
                                         icon: Icon(Icons.close_rounded, size: 18, color: c.muted),
                                         onPressed: () {
                                           t.subtasks.remove(s);
@@ -337,7 +331,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                         textInputAction: TextInputAction.done,
                                         style: TextStyle(color: c.ink, fontWeight: FontWeight.w500),
                                         decoration: InputDecoration(
-                                          hintText: tr('Add a step'),
+                                          hintText: 'Add a step',
                                           hintStyle: TextStyle(color: c.orangeText, fontWeight: FontWeight.w700),
                                           border: InputBorder.none,
                                         ),
@@ -354,29 +348,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                             padding: EdgeInsets.zero,
                             child: Column(
                               children: [
-                                _Prop(icon: Icons.event_rounded, label: tr('When'), value: dueLabel(t), onTap: () => _editDue(t)),
-                                if (t.hasTime)
-                                  _Prop(
-                                    icon: Icons.notifications_none_rounded,
-                                    label: tr('Reminder'),
-                                    value: Notifier.reminderLabel(t.reminderMinutes),
-                                    onTap: () async {
-                                      final m = await pickOption<int>(context, tr('Remind me'), [
-                                        for (final m in Notifier.reminderChoices) OptionItem(m, Notifier.reminderLabel(m)),
-                                      ], t.reminderMinutes);
-                                      if (m != null) {
-                                        t.reminderMinutes = m;
-                                        store.updateTask(t);
-                                        if (m >= 0) await Notifier.requestPermission();
-                                      }
-                                    },
-                                  ),
+                                _Prop(icon: Icons.event_rounded, label: 'When', value: dueLabel(t), onTap: () => _editDue(t)),
                                 _Prop(
                                   icon: Icons.timelapse_rounded,
-                                  label: tr('Takes'),
+                                  label: 'Takes',
                                   value: fmtMinutes(t.durationMinutes),
                                   onTap: () async {
-                                    final m = await pickOption<int>(context, tr('How long will it take?'), [
+                                    final m = await pickOption<int>(context, 'How long will it take?', [
                                       for (final m in const [15, 30, 45, 60, 90, 120, 180]) OptionItem(m, fmtMinutes(m)),
                                     ], t.durationMinutes);
                                     if (m != null) {
@@ -387,11 +365,11 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                 ),
                                 _Prop(
                                   icon: Icons.flag_rounded,
-                                  label: tr('Priority'),
+                                  label: 'Priority',
                                   value: t.priority.label,
                                   valueColor: t.priority == Priority.high ? c.orangeText : null,
                                   onTap: () async {
-                                    final p = await pickOption<Priority>(context, tr('Priority'), [
+                                    final p = await pickOption<Priority>(context, 'Priority', [
                                       for (final p in Priority.values.reversed) OptionItem(p, p.label, icon: Icons.flag_rounded),
                                     ], t.priority);
                                     if (p != null) {
@@ -402,10 +380,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                 ),
                                 _Prop(
                                   icon: Icons.folder_outlined,
-                                  label: tr('List'),
+                                  label: 'List',
                                   value: list.name,
                                   onTap: () async {
-                                    final id = await pickOption<String>(context, tr('Move to list'), [
+                                    final id = await pickOption<String>(context, 'Move to list', [
                                       for (final l in store.lists) OptionItem(l.id, l.name, icon: Icons.circle, color: Color(l.color)),
                                     ], t.listId);
                                     if (id != null) {
@@ -416,10 +394,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                 ),
                                 _Prop(
                                   icon: Icons.repeat_rounded,
-                                  label: tr('Repeat'),
+                                  label: 'Repeat',
                                   value: t.repeat.label,
                                   onTap: () async {
-                                    final r = await pickOption<Repeat>(context, tr('Repeat'), [
+                                    final r = await pickOption<Repeat>(context, 'Repeat', [
                                       for (final r in Repeat.values) OptionItem(r, r.label),
                                     ], t.repeat);
                                     if (r != null) {
@@ -431,10 +409,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                 ),
                                 _Prop(
                                   icon: Icons.bolt_rounded,
-                                  label: tr('Effort'),
+                                  label: 'Effort',
                                   value: t.energy.label,
                                   onTap: () async {
-                                    final e = await pickOption<Energy>(context, tr('How hard is it?'), [
+                                    final e = await pickOption<Energy>(context, 'How hard is it?', [
                                       for (final e in Energy.values) OptionItem(e, e.label),
                                     ], t.energy);
                                     if (e != null) {
@@ -448,12 +426,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                   activeTrackColor: c.orange,
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                                   secondary: Icon(Icons.star_outline_rounded, color: c.muted),
-                                  title: Text(tr('In today’s top 3'),
+                                  title: Text('In today’s top 3',
                                       style: TextStyle(fontWeight: FontWeight.w600, color: c.ink, fontSize: 15)),
-                                  subtitle: Text(tr('Shown first on Today'), style: TextStyle(color: c.muted, fontSize: 12.5)),
+                                  subtitle: Text('Shown first on Today', style: TextStyle(color: c.muted, fontSize: 12.5)),
                                   onChanged: (v) {
                                     if (!store.setPinned(t, v)) {
-                                      toast(context, tr('You already have 3. Unpin one first.'));
+                                      toast(context, 'You already have 3. Unpin one first.');
                                     }
                                   },
                                 ),
@@ -477,7 +455,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                 ),
                               ActionChip(
                                 avatar: Icon(Icons.add_rounded, size: 18, color: c.orangeText),
-                                label: Text(tr('Tag'), style: TextStyle(color: c.orangeText, fontWeight: FontWeight.w700)),
+                                label: Text('Tag', style: TextStyle(color: c.orangeText, fontWeight: FontWeight.w700)),
                                 backgroundColor: c.card,
                                 side: BorderSide(color: c.border),
                                 onPressed: () => _addTag(t),
@@ -489,7 +467,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                SectionTitle(tr('Notes')),
+                                const SectionTitle('Notes'),
                                 TextField(
                                   controller: _notes,
                                   minLines: 3,
@@ -498,7 +476,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                   textCapitalization: TextCapitalization.sentences,
                                   style: TextStyle(color: c.ink, height: 1.5),
                                   decoration: InputDecoration(
-                                    hintText: tr('Details, links, ideas…'),
+                                    hintText: 'Details, links, ideas…',
                                     hintStyle: TextStyle(color: c.muted),
                                     filled: true,
                                     fillColor: c.raised,
@@ -515,8 +493,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                           ),
                           const SizedBox(height: 14),
                           Text(
-                            tr('Created {date}', {'date': fmtDate(t.createdAt)}) +
-                                (t.focusMinutes > 0 ? ' · ${tr('focused {time}', {'time': fmtMinutes(t.focusMinutes)})}' : ''),
+                            'Created ${fmtDate(t.createdAt)}'
+                            '${t.focusMinutes > 0 ? ' · focused ${fmtMinutes(t.focusMinutes)}' : ''}',
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 12.5, color: c.muted),
                           ),
@@ -533,7 +511,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                   children: [
                     Expanded(
                       child: BigButton(
-                        label: tr('Focus'),
+                        label: 'Focus',
                         icon: Icons.timer_outlined,
                         primary: false,
                         onPressed: () => Navigator.of(context)
@@ -543,7 +521,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: BigButton(
-                        label: t.done ? tr('Not done') : tr('Mark done'),
+                        label: t.done ? 'Not done' : 'Mark done',
                         icon: t.done ? Icons.undo_rounded : Icons.check_rounded,
                         onPressed: () {
                           HapticFeedback.mediumImpact();

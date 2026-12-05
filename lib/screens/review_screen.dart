@@ -5,8 +5,6 @@ import '../data/store.dart';
 import '../theme/app_colors.dart';
 import '../utils/dates.dart';
 import '../widgets/common.dart';
-import 'weekly_plan_screen.dart';
-import '../l10n/strings.dart';
 
 /// Evening review: today's numbers, what is left, mood, and the week's insights.
 class ReviewScreen extends StatefulWidget {
@@ -75,16 +73,16 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   Text('${fmtLongDate(now)} · ${fmtTime(now)}',
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.invMuted, height: 1.2)),
                   const SizedBox(height: 4),
-                  Text(tr('Your day, wrapped'),
+                  Text('Your day, wrapped',
                       style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: c.onInv, height: 1.2)),
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      Expanded(child: _Stat(value: '$doneToday', label: tr('tasks done'), accent: true)),
+                      Expanded(child: _Stat(value: '$doneToday', label: 'tasks done', accent: true)),
                       const SizedBox(width: 8),
-                      Expanded(child: _Stat(value: fmtMinutes(focusToday), label: tr('focused'))),
+                      Expanded(child: _Stat(value: fmtMinutes(focusToday), label: 'focused')),
                       const SizedBox(width: 8),
-                      Expanded(child: _Stat(value: habits.isEmpty ? '–' : '$habitsDone/${habits.length}', label: tr('habits'))),
+                      Expanded(child: _Stat(value: habits.isEmpty ? '–' : '$habitsDone/${habits.length}', label: 'habits')),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -97,7 +95,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            streak == 0 ? tr('Finish one task today to start a streak.') : tr('{n}-day streak. Keep it going.', {'n': streak}),
+                            streak == 0 ? 'Finish one task today to start a streak.' : '$streak-day streak. Keep it going.',
                             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: c.onInv, height: 1.3),
                           ),
                         ),
@@ -118,23 +116,23 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         SectionTitle(
-                          left.isEmpty ? tr('Nothing left for today') : tr('Left for tomorrow?'),
+                          left.isEmpty ? 'Nothing left for today' : 'Left for tomorrow?',
                           trailing: left.isEmpty
                               ? null
                               : TextButton(
                                   onPressed: () {
                                     HapticFeedback.mediumImpact();
                                     store.moveAllToTomorrow(left);
-                                    toast(context, tr('Moved {n} to tomorrow', {'n': left.length}));
+                                    toast(context, 'Moved ${left.length} to tomorrow');
                                   },
                                   style: TextButton.styleFrom(foregroundColor: c.orangeText),
-                                  child: Text(tr('Move all')),
+                                  child: const Text('Move all'),
                                 ),
                         ),
                         if (left.isEmpty)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8),
-                            child: Text(tr('Everything due today is done. Well played.'), style: TextStyle(color: c.muted)),
+                            child: Text('Everything due today is done. Well played.', style: TextStyle(color: c.muted)),
                           ),
                         for (final t in left)
                           Container(
@@ -163,7 +161,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     ],
                                   ),
                                 ),
-                                ChoicePill(label: tr('Tomorrow'), onTap: () => store.moveAllToTomorrow([t])),
+                                ChoicePill(label: 'Tomorrow', onTap: () => store.moveAllToTomorrow([t])),
                               ],
                             ),
                           ),
@@ -175,7 +173,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        SectionTitle(tr('How did today feel?')),
+                        const SectionTitle('How did today feel?'),
                         Row(
                           children: [
                             for (var i = 0; i < _moods.length; i++) ...[
@@ -200,16 +198,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                         children: [
                                           Icon(_moods[i].$1, color: log.mood == i ? c.orangeText : c.ink),
                                           const SizedBox(height: 4),
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 3),
-                                            child: FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              child: Text(tr(_moods[i].$2),
-                                                  maxLines: 1,
-                                                  style: TextStyle(
-                                                      fontSize: 11.5, fontWeight: FontWeight.w700, color: c.ink, height: 1.1)),
-                                            ),
-                                          ),
+                                          Text(_moods[i].$2,
+                                              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: c.ink, height: 1)),
                                         ],
                                       ),
                                     ),
@@ -227,7 +217,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           textCapitalization: TextCapitalization.sentences,
                           style: TextStyle(color: c.ink),
                           decoration: InputDecoration(
-                            hintText: tr('One line about today (optional)'),
+                            hintText: 'One line about today (optional)',
                             hintStyle: TextStyle(color: c.muted),
                             filled: true,
                             fillColor: c.raised,
@@ -241,46 +231,16 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  AppCard(
-                    color: c.inv,
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WeeklyPlanScreen())),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(Icons.event_note_rounded, color: c.orange),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(tr('This week’s goals'),
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: c.onInv)),
-                            ),
-                            Icon(Icons.chevron_right_rounded, color: c.onInv),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        if (store.goalsFor(now).isEmpty)
-                          Text(tr('No goals yet. Tap to plan your week.'), style: TextStyle(color: c.invMuted))
-                        else
-                          for (final g in store.goalsFor(now))
-                            Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: IconText(icon: Icons.flag_rounded, text: g, color: c.onInv, size: 14),
-                            ),
-                      ],
-                    ),
-                  ),
                   const SizedBox(height: 20),
-                  Text(tr('This week'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: c.ink)),
+                  Text('This week', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: c.ink)),
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      Expanded(child: _MiniStat(label: tr('Done'), value: '${week.fold<int>(0, (a, b) => a + b)}')),
+                      Expanded(child: _MiniStat(label: 'Done', value: '${week.fold<int>(0, (a, b) => a + b)}')),
                       const SizedBox(width: 8),
-                      Expanded(child: _MiniStat(label: tr('On time'), value: rate == null ? '–' : '${(rate * 100).round()}%')),
+                      Expanded(child: _MiniStat(label: 'On time', value: rate == null ? '–' : '${(rate * 100).round()}%')),
                       const SizedBox(width: 8),
-                      Expanded(child: _MiniStat(label: tr('Focus'), value: fmtMinutes(store.focusThisWeek))),
+                      Expanded(child: _MiniStat(label: 'Focus', value: fmtMinutes(store.focusThisWeek))),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -288,7 +248,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        SectionTitle(tr('Tasks completed')),
+                        const SectionTitle('Tasks completed'),
                         SizedBox(
                           height: 140,
                           child: Row(
@@ -314,7 +274,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                         ),
                                         const SizedBox(height: 6),
                                         Text(
-                                          dayInitial(DateTime(now.year, now.month, now.day - 6 + i).weekday),
+                                          weekdaysShort[DateTime(now.year, now.month, now.day - 6 + i).weekday - 1][0],
                                           style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: c.muted, height: 1),
                                         ),
                                       ],
@@ -333,7 +293,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          SectionTitle(tr('Where your time went'), note: tr('30 days')),
+                          const SectionTitle('Where your time went', note: '30 days'),
                           for (final l in store.lists)
                             if ((byList[l.id] ?? 0) > 0)
                               Padding(
@@ -373,9 +333,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         Expanded(
                           child: Text(
                             best == null
-                                ? tr('Finish a few tasks and the app will show when you work best.')
-                                : tr('You finish the most tasks around {time}. Put your hardest task there.', {'time': _hour(best)}),
-                            style: TextStyle(color: c.orangeText, fontWeight: FontWeight.w600, height: 1.45),
+                                ? 'Finish a few tasks and the app will show when you work best.'
+                                : 'You finish the most tasks around ${_hour(best)}. Put your hardest task there.',
+                            style: TextStyle(color: c.peachText, fontWeight: FontWeight.w600, height: 1.45),
                           ),
                         ),
                       ],

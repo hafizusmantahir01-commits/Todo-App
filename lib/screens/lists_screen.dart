@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/strings.dart';
 import '../data/store.dart';
 import '../models/task.dart';
 import '../theme/app_colors.dart';
@@ -20,7 +19,7 @@ class ListsScreen extends StatelessWidget {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
           backgroundColor: c.card,
-          title: Text(tr('New list')),
+          title: const Text('New list'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,7 +28,7 @@ class ListsScreen extends StatelessWidget {
                 controller: ctrl,
                 autofocus: true,
                 textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(hintText: tr('e.g. Freelance')),
+                decoration: const InputDecoration(hintText: 'e.g. Freelance'),
               ),
               const SizedBox(height: 16),
               Wrap(
@@ -54,8 +53,8 @@ class ListsScreen extends StatelessWidget {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Create'))),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Create')),
           ],
         ),
       ),
@@ -72,11 +71,11 @@ class ListsScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: c.card,
-        title: Text(tr('Delete “{name}”?', {'name': l.name})),
-        content: Text(tr('Its tasks will move to Inbox.')),
+        title: Text('Delete "${l.name}"?'),
+        content: const Text('Its tasks will move to Inbox.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Delete'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
         ],
       ),
     );
@@ -95,11 +94,11 @@ class ListsScreen extends StatelessWidget {
           appBar: AppBar(
             backgroundColor: c.bg,
             surfaceTintColor: Colors.transparent,
-            title: Text(tr('Lists'), style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
+            title: Text('Lists', style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
             actions: [
               Padding(
                 padding: const EdgeInsets.only(right: 12),
-                child: BigButton(label: tr('New list'), icon: Icons.add_rounded, height: 42, onPressed: () => _newList(context)),
+                child: BigButton(label: 'New list', icon: Icons.add_rounded, height: 42, onPressed: () => _newList(context)),
               ),
             ],
           ),
@@ -137,7 +136,7 @@ class ListsScreen extends StatelessWidget {
                                   Expanded(
                                     child: Text(l.name, style: TextStyle(fontWeight: FontWeight.w800, color: c.ink, fontSize: 15.5)),
                                   ),
-                                  Text(tr('{n} open', {'n': all.length - done}), style: TextStyle(fontSize: 12.5, color: c.muted)),
+                                  Text('${all.length - done} open', style: TextStyle(fontSize: 12.5, color: c.muted)),
                                 ]),
                                 const SizedBox(height: 8),
                                 ClipRRect(
@@ -154,7 +153,7 @@ class ListsScreen extends StatelessWidget {
                           ),
                           if (l.id != 'inbox')
                             IconButton(
-                              tooltip: tr('Delete list'),
+                              tooltip: 'Delete list',
                               icon: Icon(Icons.more_vert_rounded, color: c.muted),
                               onPressed: () => _deleteList(context, l),
                             ),
@@ -199,21 +198,21 @@ class ListTasksScreen extends StatelessWidget {
           floatingActionButton: listId == null
               ? null
               : FloatingActionButton(
-                  tooltip: tr('Add task'),
+                  tooltip: 'Add task',
                   backgroundColor: c.orange,
                   foregroundColor: c.onOrange,
                   onPressed: () => showQuickAdd(context, listId: listId),
                   child: const Icon(Icons.add_rounded),
                 ),
           body: items.isEmpty
-              ? EmptyState(icon: Icons.inbox_outlined, title: tr('No tasks here'), message: tr('Tap + to add the first one.'))
+              ? const EmptyState(icon: Icons.inbox_outlined, title: 'No tasks here', message: 'Tap + to add the first one.')
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
                   children: [
                     for (final t in open) TaskTile(task: t),
                     if (done.isNotEmpty) ...[
                       const SizedBox(height: 8),
-                      SectionTitle(tr('Completed'), note: '${done.length}'),
+                      SectionTitle('Completed', note: '${done.length}'),
                       for (final t in done) TaskTile(task: t),
                     ],
                   ],

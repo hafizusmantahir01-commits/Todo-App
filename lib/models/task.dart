@@ -1,5 +1,3 @@
-import '../l10n/strings.dart';
-
 enum Priority { none, low, medium, high }
 
 enum Energy { low, medium, high }
@@ -8,27 +6,27 @@ enum Repeat { none, daily, weekly, monthly }
 
 extension PriorityX on Priority {
   String get label => switch (this) {
-        Priority.none => tr('None'),
-        Priority.low => tr('Low'),
-        Priority.medium => tr('Medium'),
-        Priority.high => tr('High'),
+        Priority.none => 'None',
+        Priority.low => 'Low',
+        Priority.medium => 'Medium',
+        Priority.high => 'High',
       };
 }
 
 extension EnergyX on Energy {
   String get label => switch (this) {
-        Energy.low => tr('Easy'),
-        Energy.medium => tr('Normal'),
-        Energy.high => tr('Hard'),
+        Energy.low => 'Easy',
+        Energy.medium => 'Normal',
+        Energy.high => 'Hard',
       };
 }
 
 extension RepeatX on Repeat {
   String get label => switch (this) {
-        Repeat.none => tr('Never'),
-        Repeat.daily => tr('Daily'),
-        Repeat.weekly => tr('Weekly'),
-        Repeat.monthly => tr('Monthly'),
+        Repeat.none => 'Never',
+        Repeat.daily => 'Daily',
+        Repeat.weekly => 'Weekly',
+        Repeat.monthly => 'Monthly',
       };
 }
 
@@ -70,7 +68,6 @@ class Task {
     this.durationMinutes = 30,
     this.repeat = Repeat.none,
     this.pinned = false,
-    this.reminderMinutes = -1,
     List<String>? tags,
     List<SubTask>? subtasks,
     this.done = false,
@@ -94,9 +91,6 @@ class Task {
   int durationMinutes;
   Repeat repeat;
   bool pinned;
-
-  /// Minutes before the due time to remind. -1 means no reminder.
-  int reminderMinutes;
   List<String> tags;
   List<SubTask> subtasks;
   bool done;
@@ -119,7 +113,6 @@ class Task {
         'durationMinutes': durationMinutes,
         'repeat': repeat.name,
         'pinned': pinned,
-        'reminderMinutes': reminderMinutes,
         'tags': tags,
         'subtasks': subtasks.map((s) => s.toJson()).toList(),
         'done': done,
@@ -141,7 +134,6 @@ class Task {
         durationMinutes: (j['durationMinutes'] as num? ?? 30).toInt(),
         repeat: enumByName(Repeat.values, j['repeat'], Repeat.none),
         pinned: j['pinned'] as bool? ?? false,
-        reminderMinutes: (j['reminderMinutes'] as num? ?? -1).toInt(),
         tags: (j['tags'] as List? ?? const []).map((e) => e.toString()).toList(),
         subtasks: (j['subtasks'] as List? ?? const [])
             .map((e) => SubTask.fromJson(Map<String, dynamic>.from(e as Map)))

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 const appFont = 'PlusJakartaSans';
-const urduFont = 'NotoNaskhArabic';
 
 final Map<bool, ThemeData> _cache = {};
 
@@ -33,7 +32,6 @@ ThemeData buildTheme({required bool dark}) {
       useMaterial3: true,
       colorScheme: scheme,
       fontFamily: appFont,
-      fontFamilyFallback: const [urduFont],
       scaffoldBackgroundColor: c.bg,
       canvasColor: c.bg,
       splashFactory: InkSparkle.splashFactory,
@@ -43,20 +41,10 @@ ThemeData buildTheme({required bool dark}) {
         contentTextStyle: TextStyle(fontFamily: appFont, color: c.onInv, fontWeight: FontWeight.w600),
         actionTextColor: c.orange,
       ),
-      // Clear on/off look for switches in both themes.
-      switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.selected) ? c.onOrange : (dark ? c.muted : Colors.white)),
-        trackColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.selected) ? c.orange : (dark ? c.raised : c.ring)),
-        trackOutlineColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.selected) ? c.orange : c.border),
-      ),
       extensions: [c],
     );
     // One consistent type scale with even line spacing, so text and icons line up.
-    final tt = base.textTheme.apply(
-        fontFamily: appFont, fontFamilyFallback: const [urduFont], bodyColor: c.ink, displayColor: c.ink);
+    final tt = base.textTheme.apply(fontFamily: appFont, bodyColor: c.ink, displayColor: c.ink);
     return base.copyWith(
       textTheme: tt.copyWith(
         headlineMedium: tt.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.8, height: 1.15),

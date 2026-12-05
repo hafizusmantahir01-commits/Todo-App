@@ -29,7 +29,7 @@ void main() {
     final maghrib = lahore(DateTime(2026, 11, 16))![Prayer.maghrib];
     expect(p.title, 'Ammi ko call');
     expect(p.due, maghrib.add(const Duration(minutes: 15)));
-    expect(p.anchor, 'after:maghrib');
+    expect(p.anchor, 'after Maghrib');
   });
 
   test('prayer words stay in the title when prayer times are off', () {
@@ -56,17 +56,5 @@ void main() {
     expect(t[Prayer.asr].isBefore(t[Prayer.maghrib]), true);
     expect(t[Prayer.maghrib].isBefore(t[Prayer.isha]), true);
     expect(t[Prayer.dhuhr].hour, inInclusiveRange(11, 12));
-  });
-
-  test('Urdu script: کل شام ۶ بجے جم', () {
-    final p = SmartParser.parse('کل شام ۶ بجے جم', now: now);
-    expect(p.title, 'جم');
-    expect(p.due, DateTime(2026, 11, 16, 18, 0));
-  });
-
-  test('Urdu script: مغرب کے بعد', () {
-    final p = SmartParser.parse('امی کو کال مغرب کے بعد', now: now, prayerTimes: lahore);
-    expect(p.anchor, 'after:maghrib');
-    expect(p.title, 'امی کو کال');
   });
 }

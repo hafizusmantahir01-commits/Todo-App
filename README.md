@@ -1,101 +1,97 @@
-# Todo App v3 – Flutter (Android)
+# Todo App v2 – Flutter (Android)
 
-Din ko **namaz ke waqt** ke hisaab se plan karne wali to-do app. **English / اردو / Roman Urdu**, light aur dark theme.
-Koi login nahi; data sirf phone mein.
+Offline to-do app jo din ko **namaz ke waqt** ke hisaab se plan karti hai, aur **Roman Urdu + English** dono samajhti hai.
+Koi login nahi, koi internet nahi, sara data sirf phone mein.
 
-## Install / update (PowerShell, `E:\Projects\Todo-App` ke andar)
+## v1 se v2 par update kaise karein (zaroori)
 
-Har block alag chalao.
+Purani `lib` aur `test` folder **pehle delete** karni hain, warna purani files ki wajah se errors aayenge.
+PowerShell, `E:\Projects\Todo-App` ke andar:
 
-**1. Zip dhoondo**
 ```powershell
-$zip = Get-PSDrive -PSProvider FileSystem | ForEach-Object { Get-ChildItem "$($_.Root)" -Filter "todo-app-v3*.zip" -Recurse -ErrorAction SilentlyContinue } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-if ($zip) { "MIL GAYA: " + $zip.FullName } else { "ZIP NAHI MILA" }
-```
+Remove-Item -Recurse -Force lib, test
+Expand-Archive "$env:USERPROFILE\Downloads\todo-app-v2.zip" -DestinationPath "$env:TEMP\todov2" -Force
+Copy-Item "$env:TEMP\todov2\todo_app\*" -Destination "." -Recurse -Force
 
-**2. Sirf jab "MIL GAYA" aaye**
-```powershell
-Expand-Archive $zip.FullName -DestinationPath "$env:TEMP\todo3" -Force
-Remove-Item -Recurse -Force lib, test -ErrorAction SilentlyContinue
-Copy-Item "$env:TEMP\todo3\todo_app\*" -Destination "E:\Projects\Todo-App" -Recurse -Force
-Select-String -Path pubspec.yaml -Pattern "version:"
-```
-`version: 3.5.2+19` aana chahiye. Is copy se `android` folder ki kuch files bhi badlti hain (AndroidManifest, build.gradle.kts, MainActivity.kt, widget) — yeh zaroori hai.
+# App ka naam capital T ke saath ("Todo App")
+(Get-Content android\app\src\main\AndroidManifest.xml) -replace 'android:label="[^"]*"', 'android:label="Todo App"' | Set-Content android\app\src\main\AndroidManifest.xml
 
-**3. Build**
-```powershell
 flutter clean
 flutter pub get
 dart run flutter_launcher_icons
+flutter test
 flutter analyze
 flutter build apk --release
 ```
-APK: `build\app\outputs\flutter-apk\app-release.apk`. Phone se purani app uninstall karke nayi install karo.
 
-## Features
+APK: `build\app\outputs\flutter-apk\app-release.apk`
 
-| Feature | Kahan |
+Note: Phone par purani app pehle se install ho to data (tasks) wahi rahega aur onboarding dobara nahi aayegi.
+Naya onboarding dekhna ho to phone Settings > Apps > Todo App > Storage > Clear data.
+
+## Screens
+
+| Tab / Screen | Kya hai |
 |---|---|
-| Language: English / اردو / Roman Urdu (Urdu right-to-left) | Onboarding upar "Language", ya Profile > Language |
-| Onboarding (3 screens) + Profile (naam, photo / avatar / harf) + setup | Pehli dafa |
-| Day arc: sooraj, Fajr se Isha, Hijri date | Today |
-| Ramzan mode: Sehri / Iftar arc par + reminders (Auto / On / Off) | Profile > Prayer times |
-| Smart typing: English, Roman Urdu, Urdu script ("کل شام ۶ بجے جم") | + button |
-| Bol kar task (mic) | + sheet ka mic button |
-| Task reminders (5, 10, 15, 30, 60 min pehle) | + sheet ya Task detail |
-| Namaz alerts, subah ka khulasa, Sunday weekly reminder | Profile > Reminders |
-| Weekly planning: 3 goals + undated tasks ko din | Today card (Sat/Sun/Mon), Review, Profile |
-| Planner: time blocks, namaz lines, khali waqt, phone calendar | Planner tab |
-| Habits + streaks | Habits tab |
-| Focus timer: 1–180 min, +/−, sounds (Rain, White, Deep) | Task > Focus |
-| Day review: mood, note, bache kaam kal par, hafte ki insights | Review tab |
-| Backup file save / restore, PDF report | Profile > Your data |
-| Home-screen widget: aaj ke top 3 | Home screen par long-press > Widgets > Todo App |
+| Onboarding (3) | Live typing demo, namaz ke saath planning, setup (naam, lists, shehar, Light/Dark) |
+| Today | Day arc (sooraj + Fajr se Isha), "Top 3", kaam namaz ke waqt ke groups mein, overdue, purane kaam ki safai |
+| Quick add (+) | Smart typing jo samjhe gaye lafz rang deti hai, Today/Tomorrow/Weekend, "After Maghrib" jaise buttons, priority, list, repeat, steps, templates |
+| Task detail | Steps, waqt, kitna time lagega, priority, list, repeat, effort, Top 3, tags, notes, Focus |
+| Planner | Hafte ki strip (har din kitna busy), din ke time blocks, namaz ki lines, khali waqt par tap karke task |
+| Habits | Roz ki aadatein (check ya count, jaise 8 glass paani), streak, 7 din ka record |
+| Focus | Timer: 1 se 180 minute tak koi bhi length, + / − buttons, 15/25/45/60/90 shortcuts, breaks bhi set ho sakte hain |
+| Review | Din ka khulasa, bache kaam kal par, mood, ek line ki diary, hafte ki insights |
+| Profile & settings | Naam, Light/Dark/Auto, prayer times on/off, shehar, Asr (Hanafi/Shafi), lists, export, delete all, privacy, contact |
 
-## Permissions (sirf feature use karne par maangi jati hain)
+## Back button rules
 
-| Permission | Kis liye |
-|---|---|
-| Notifications | Reminders |
-| Microphone | Bol kar task |
-| Calendar (read only) | Planner mein phone calendar |
-| Photos / camera | Profile photo (Android photo picker; alag permission nahi) |
+| Kahan | Back | Natija |
+|---|---|---|
+| Planner / Habits / Review tab | Back | Today tab |
+| Today tab | Back | App close |
+| Koi bhi andar ki screen | Back | Pichli screen |
+| Focus timer chal raha ho | Back | "Stop this session?" |
+| Brain dump review | Back | Edit par wapas |
+| Onboarding page 2/3 | Back | Pichla page |
 
-Play Console ke **Data safety** form ke liye: app khud koi data server par nahi bhejti, account nahi, ads/analytics nahi. Mic wala text phone ki speech service banati hai (privacy policy mein likha hai).
+## Design
 
-## Translations
+- Font: Plus Jakarta Sans (app ke andar bundled, `assets/fonts`, OFL license)
+- Light: skin/cream background, white cards, orange buttons, black accents
+- Dark: black background, orange buttons
+- Saare rang `lib/theme/app_colors.dart` mein ek jagah hain
 
-Saare texts `lib/l10n/translations.dart` mein hain (left: English, right: Urdu / Roman Urdu).
-Koi lafz badalna ho to sirf right side badlo.
+## Signed APK / AAB (Play Store ke liye)
 
-## Back button
+`android_setup/` folder dekho: `key.properties.example` aur `signing_snippet.gradle.kts`.
 
-| Kahan | Back |
-|---|---|
-| Planner / Habits / Review | Today tab |
-| Today | App band |
-| Andar ki screens | Pichli screen |
-| Focus chal raha ho | "Stop this session?" |
-
-## Signed APK / AAB (Play Store)
-
-`android/key.properties` bana do (`android_setup/key.properties.example` dekho) aur keystore `android/app/upload-keystore.jks` mein rakho.
-`build.gradle.kts` khud dekh leta hai: key.properties ho to release signing, warna debug signing.
 ```powershell
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkey -v -keystore android\app\upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
 flutter build appbundle --release
 ```
 
-## Structure
+`.jks` aur `android/key.properties` kabhi GitHub par push mat karna (`.gitignore` mein pehle se hain).
+
+## Play Store assets
+
+| Asset | File |
+|---|---|
+| App icon 512×512 | `store_assets/app_icon_512.png` |
+| Feature graphic 1024×500 | `store_assets/feature_graphic_1024x500.png` |
+| Phone screenshots 9:16 | emulator/phone se lo (1080×1920) |
+| Privacy policy | `docs/privacy-policy.html` → GitHub Pages par host karo |
+
+## Project structure
 
 ```
 lib/
-  l10n/          strings.dart (tr), translations.dart (Urdu, Roman)
-  services/      notifications, native (calendar, widget), widget_sync, sound, backup
-  data/store.dart
-  models/        task, habit
-  utils/         smart_parser, prayer_times, hijri, dates
-  widgets/       common, task_tile, day_arc, user_avatar, smart_text_controller
-  screens/       har screen
-android/app/src/main/   AndroidManifest.xml, MainActivity.kt, TodoWidgetProvider.kt, widget layout
-assets/          fonts (Plus Jakarta Sans, Noto Naskh Arabic), sounds, icon
+  main.dart
+  theme/            app_colors.dart (rang), app_theme.dart (font, theme)
+  data/store.dart   saara data aur settings (phone mein save)
+  models/           task.dart, habit.dart
+  utils/            smart_parser.dart, prayer_times.dart, dates.dart
+  widgets/          common.dart, task_tile.dart, day_arc.dart, smart_text_controller.dart
+  screens/          har screen ki file
+assets/fonts/       Plus Jakarta Sans
+test/               smart typing + prayer times tests
 ```

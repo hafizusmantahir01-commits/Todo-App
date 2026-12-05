@@ -80,22 +80,3 @@ Har test ke aage Pass / Fail likho. Fail ho to Notes mein steps likho.
 | Total | Passed | Failed |
 |---|---|---|
 | | | |
-
-## 6. v3 features
-
-| # | Steps | Expected | Result | Notes |
-|---|---|---|---|---|
-| V1 | Onboarding par "Language" > اردو | Poori app Urdu, right-to-left | | |
-| V2 | Profile > Language > Roman Urdu | Texts Roman Urdu mein | | |
-| V3 | + > `کل شام ۶ بجے جم` | Kal 6 PM, title "جم" | | |
-| V4 | + > mic dabao, "kal Maghrib ke baad gym" bolo | Text aaye aur date/time lage | | |
-| V5 | 2 minute baad ka task, reminder "At start time" | Waqt par notification (1–2 min der ho sakti hai) | | |
-| V6 | Profile > Reminders > Send a test notification | Foran notification | | |
-| V7 | Prayer time alerts on | Agli namaz par notification | | |
-| V8 | Ramzan mode On | Arc par Sehri/Iftar, "Iftar at …" | | |
-| V9 | Plan your week: 3 goals, undated task ko din | Save ho, Review mein goals | | |
-| V10 | Show my calendar in Planner | Permission, phir meetings Planner mein | | |
-| V11 | Focus > Rain > Start | Awaaz chale; Pause par band | | |
-| V12 | Save backup file > Drive/WhatsApp | File share ho | | |
-| V13 | Restore from backup | Data wapas | | |
-| V14 | Home screen > Widgets > Todo App | Top 3 dikhein, tap se app khule | | |

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../data/store.dart';
-import '../l10n/strings.dart';
 import '../theme/app_colors.dart';
 import 'habits_screen.dart';
 import 'planner_screen.dart';
@@ -25,24 +23,6 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
-  Lang _lang = AppStore.instance.lang;
-
-  @override
-  void initState() {
-    super.initState();
-    AppStore.instance.addListener(_onStore);
-  }
-
-  @override
-  void dispose() {
-    AppStore.instance.removeListener(_onStore);
-    super.dispose();
-  }
-
-  // Redraw the tab labels when the language changes.
-  void _onStore() {
-    if (AppStore.instance.lang != _lang) setState(() => _lang = AppStore.instance.lang);
-  }
 
   static const _pages = <Widget>[TodayScreen(), PlannerScreen(), HabitsScreen(), ReviewScreen()];
 
@@ -76,25 +56,23 @@ class _HomeShellState extends State<HomeShell> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _Tab(icon: Icons.wb_sunny_outlined, label: tr('Today'), active: _index == 0, onTap: () => _go(0)),
-                _Tab(icon: Icons.calendar_month_outlined, label: tr('Planner'), active: _index == 1, onTap: () => _go(1)),
+                _Tab(icon: Icons.wb_sunny_outlined, label: 'Today', active: _index == 0, onTap: () => _go(0)),
+                _Tab(icon: Icons.calendar_month_outlined, label: 'Planner', active: _index == 1, onTap: () => _go(1)),
                 Semantics(
                   button: true,
-                  label: _index == 2 ? tr('New habit') : tr('Add task'),
+                  label: 'Add task',
                   child: Material(
                     color: c.orange,
                     borderRadius: BorderRadius.circular(20),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(20),
-                      onTap: () => _index == 2
-                          ? showHabitEditor(context)
-                          : showQuickAdd(context, initialDate: _index == 0 ? DateTime.now() : null),
+                      onTap: () => showQuickAdd(context, initialDate: _index == 0 ? DateTime.now() : null),
                       child: SizedBox(width: 56, height: 56, child: Icon(Icons.add_rounded, size: 30, color: c.onOrange)),
                     ),
                   ),
                 ),
-                _Tab(icon: Icons.track_changes_rounded, label: tr('Habits'), active: _index == 2, onTap: () => _go(2)),
-                _Tab(icon: Icons.insights_rounded, label: tr('Review'), active: _index == 3, onTap: () => _go(3)),
+                _Tab(icon: Icons.track_changes_rounded, label: 'Habits', active: _index == 2, onTap: () => _go(2)),
+                _Tab(icon: Icons.insights_rounded, label: 'Review', active: _index == 3, onTap: () => _go(3)),
               ],
             ),
           ),

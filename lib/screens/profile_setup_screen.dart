@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../l10n/strings.dart';
 import '../data/store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/common.dart';
@@ -33,7 +32,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   void initState() {
     super.initState();
     _name = TextEditingController(text: store.userName);
-    _tab = store.avatarKind == 'photo' ? 'photo' : 'initial';
+    _tab = store.avatarKind == 'photo' ? 'photo' : 'avatar';
   }
 
   @override
@@ -60,7 +59,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       }
       HapticFeedback.lightImpact();
     } catch (_) {
-      if (mounted) toast(context, tr('Could not open the picture. Please try again.'));
+      if (mounted) toast(context, 'Could not open the picture. Please try again.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -88,7 +87,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             backgroundColor: c.hero,
             surfaceTintColor: Colors.transparent,
             foregroundColor: c.ink,
-            title: widget.editing ? Text(tr('Edit profile'), style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)) : null,
+            title: widget.editing ? Text('Edit profile', style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)) : null,
           ),
           body: SafeArea(
             top: false,
@@ -99,10 +98,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
                     children: [
                       if (!widget.editing) ...[
-                        Text(tr('Your profile'),
+                        Text('Your profile',
                             style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -1, color: c.ink, height: 1.15)),
                         const SizedBox(height: 8),
-                        Text(tr('Add your name and a picture. Tap your picture on the home screen any time to open settings.'),
+                        Text('Add your name and a picture. Tap your picture on the home screen any time to open settings.',
                             style: TextStyle(fontSize: 15, color: c.muted, height: 1.45)),
                         const SizedBox(height: 24),
                       ],
@@ -123,7 +122,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                         ),
                       ),
                       const SizedBox(height: 22),
-                      Text(tr('Your name'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.muted)),
+                      Text('Your name', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.muted)),
                       const SizedBox(height: 8),
                       TextField(
                         controller: _name,
@@ -134,7 +133,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                         style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c.ink),
                         onChanged: (v) => store.setName(v),
                         decoration: InputDecoration(
-                          hintText: tr('e.g. Usman'),
+                          hintText: 'e.g. Usman',
                           hintStyle: TextStyle(color: c.muted, fontWeight: FontWeight.w500),
                           filled: true,
                           fillColor: c.card,
@@ -146,17 +145,17 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                         ),
                       ),
                       const SizedBox(height: 22),
-                      Text(tr('Picture'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.muted)),
+                      Text('Picture', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.muted)),
                       const SizedBox(height: 8),
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(16)),
                         child: Row(
                           children: [
-                            for (final t in const [('initial', 'Letter'), ('photo', 'Photo')])
+                            for (final t in const [('avatar', 'Avatar'), ('photo', 'Photo'), ('initial', 'Letter')])
                               Expanded(
                                 child: Material(
-                                  color: _tab == t.$1 ? c.sel : Colors.transparent,
+                                  color: _tab == t.$1 ? c.inv : Colors.transparent,
                                   borderRadius: BorderRadius.circular(12),
                                   child: InkWell(
                                     borderRadius: BorderRadius.circular(12),
@@ -168,10 +167,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                     child: SizedBox(
                                       height: 42,
                                       child: Center(
-                                        child: Text(tr(t.$2),
+                                        child: Text(t.$2,
                                             style: TextStyle(
                                               fontWeight: FontWeight.w800,
-                                              color: _tab == t.$1 ? c.onSel : c.muted,
+                                              color: _tab == t.$1 ? c.onInv : c.muted,
                                               height: 1,
                                             )),
                                       ),
@@ -183,12 +182,45 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
+                      if (_tab == 'avatar') ...[
+                        GridView.count(
+                          crossAxisCount: 6,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          mainAxisSpacing: 10,
+                          crossAxisSpacing: 10,
+                          children: [
+                            for (var i = 0; i < avatarIcons.length; i++)
+                              Semantics(
+                                button: true,
+                                selected: store.avatarKind == 'avatar' && store.avatarIndex == i,
+                                label: 'Avatar ${i + 1}',
+                                child: Material(
+                                  color: store.avatarKind == 'avatar' && store.avatarIndex == i ? c.orange : c.card,
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(16),
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      store.setAvatar(kind: 'avatar', index: i);
+                                    },
+                                    child: Icon(
+                                      avatarIcons[i],
+                                      size: 26,
+                                      color: store.avatarKind == 'avatar' && store.avatarIndex == i ? c.onOrange : c.ink,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                       if (_tab == 'photo') ...[
                         Row(
                           children: [
                             Expanded(
                               child: BigButton(
-                                label: tr('Gallery'),
+                                label: 'Gallery',
                                 icon: Icons.photo_library_outlined,
                                 primary: false,
                                 height: 52,
@@ -198,7 +230,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                             const SizedBox(width: 10),
                             Expanded(
                               child: BigButton(
-                                label: tr('Camera'),
+                                label: 'Camera',
                                 icon: Icons.photo_camera_outlined,
                                 primary: false,
                                 height: 52,
@@ -208,11 +240,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        Text(tr('Your photo stays on this phone only.'), style: TextStyle(fontSize: 12.5, color: c.muted)),
+                        Text('Your photo stays on this phone only.', style: TextStyle(fontSize: 12.5, color: c.muted)),
                       ],
                       if (_tab != 'photo') ...[
                         const SizedBox(height: 16),
-                        Text(tr('Background'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.muted)),
+                        Text('Background', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.muted)),
                         const SizedBox(height: 10),
                         Wrap(
                           spacing: 10,
@@ -223,7 +255,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                 selected: store.avatarColor == col,
                                 child: InkResponse(
                                   radius: 24,
-                                  onTap: () => store.setAvatar(kind: 'initial', color: col),
+                                  onTap: () => store.setAvatar(kind: _tab == 'avatar' ? 'avatar' : 'initial', color: col),
                                   child: Container(
                                     width: 40,
                                     height: 40,
@@ -247,7 +279,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                   child: SizedBox(
                     width: double.infinity,
                     child: BigButton(
-                      label: widget.editing ? tr('Save') : tr('Continue'),
+                      label: widget.editing ? 'Save' : 'Continue',
                       icon: widget.editing ? Icons.check_rounded : Icons.arrow_forward_rounded,
                       onPressed: _continue,
                     ),

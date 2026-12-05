@@ -40,9 +40,6 @@ class DayArc extends StatelessWidget {
                 progress: c.orange,
                 fill: c.peach,
                 text: c.peachText,
-                future: c.onPeach.withValues(alpha: 0.6),
-                // In Urdu the day runs right to left, like the text.
-                mirror: Directionality.of(context) == TextDirection.rtl,
               ),
             ),
           ),
@@ -61,15 +58,11 @@ class _ArcPainter extends CustomPainter {
     required this.progress,
     required this.fill,
     required this.text,
-    required this.future,
-    this.mirror = false,
   });
-
-  final bool mirror;
 
   final List<ArcMarker> markers;
   final double sun;
-  final Color track, progress, fill, text, future;
+  final Color track, progress, fill, text;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -79,7 +72,7 @@ class _ArcPainter extends CustomPainter {
 
     Offset at(double f) {
       final th = math.pi - f * math.pi;
-      return Offset(cx + (mirror ? -1 : 1) * r * math.cos(th), baseY - r * math.sin(th));
+      return Offset(cx + r * math.cos(th), baseY - r * math.sin(th));
     }
 
     final rect = Rect.fromCircle(center: Offset(cx, baseY), radius: r);
@@ -103,11 +96,7 @@ class _ArcPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4
         ..strokeCap = StrokeCap.round;
-      if (mirror) {
-        canvas.drawArc(rect, 0, -sun * math.pi, false, p);
-      } else {
-        canvas.drawArc(rect, math.pi, sun * math.pi, false, p);
-      }
+      canvas.drawArc(rect, math.pi, sun * math.pi, false, p);
     }
 
     // Markers and labels.
@@ -118,14 +107,14 @@ class _ArcPainter extends CustomPainter {
         o,
         5.5,
         Paint()
-          ..color = m.passed ? progress : future
+          ..color = m.passed ? progress : text
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.2,
       );
       final tp = TextPainter(
         text: TextSpan(
           text: m.label,
-          style: TextStyle(fontFamily: 'PlusJakartaSans', fontFamilyFallback: const ['NotoNaskhArabic'], fontSize: 11, fontWeight: FontWeight.w700, color: text, height: 1),
+          style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 11, fontWeight: FontWeight.w700, color: text, height: 1),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -151,5 +140,5 @@ class _ArcPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ArcPainter old) =>
-      old.sun != sun || old.markers != markers || old.track != track || old.text != text || old.mirror != mirror;
+      old.sun != sun || old.markers != markers || old.track != track || old.text != text;
 }

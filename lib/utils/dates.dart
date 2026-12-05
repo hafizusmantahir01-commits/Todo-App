@@ -1,4 +1,10 @@
-import '../l10n/strings.dart';
+const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monthsLong = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+const weekdaysShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const weekdaysLong = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 DateTime dayStart(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -21,11 +27,9 @@ int daysFromToday(DateTime d) {
   return (dayStart(d).difference(today).inHours / 24).round();
 }
 
-/// "Mon, 16 Nov"
-String fmtDate(DateTime d) => '${dayShort(d.weekday)}, ${d.day} ${monthShort(d.month)}';
+String fmtDate(DateTime d) => '${weekdaysShort[d.weekday - 1]}, ${d.day} ${monthsShort[d.month - 1]}';
 
-/// "Monday, 16 November"
-String fmtLongDate(DateTime d) => '${dayName(d.weekday)}, ${d.day} ${monthName(d.month)}';
+String fmtLongDate(DateTime d) => '${weekdaysLong[d.weekday - 1]}, ${d.day} ${monthsLong[d.month - 1]}';
 
 String fmtTime(DateTime d) {
   final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
@@ -33,18 +37,16 @@ String fmtTime(DateTime d) {
   return '$h:$m ${d.hour < 12 ? 'AM' : 'PM'}';
 }
 
-String fmtHour(int h) => '${h % 12 == 0 ? 12 : h % 12} ${h < 12 ? 'AM' : 'PM'}';
-
 String relDay(DateTime d) {
   final diff = daysFromToday(d);
-  if (diff == 0) return tr('Today');
-  if (diff == 1) return tr('Tomorrow');
-  if (diff == -1) return tr('Yesterday');
+  if (diff == 0) return 'Today';
+  if (diff == 1) return 'Tomorrow';
+  if (diff == -1) return 'Yesterday';
   return fmtDate(d);
 }
 
 String fmtMinutes(int m) {
-  if (m < 60) return tr('{n}m', {'n': m});
+  if (m < 60) return '${m}m';
   final r = m % 60;
-  return r == 0 ? tr('{h}h', {'h': m ~/ 60}) : tr('{h}h {m}m', {'h': m ~/ 60, 'm': r});
+  return r == 0 ? '${m ~/ 60}h' : '${m ~/ 60}h ${r}m';
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/strings.dart';
 import '../theme/app_colors.dart';
 import '../widgets/common.dart';
 
@@ -36,12 +35,12 @@ class HelpScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: c.bg,
         surfaceTintColor: Colors.transparent,
-        title: Text(tr('Smart typing guide'), style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
+        title: Text('Smart typing guide', style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
         children: [
-          Text(tr('Type the way you talk. These words fill in the details for you.'),
+          Text('Type the way you talk. These words fill in the details for you.',
               style: TextStyle(fontSize: 15, color: c.muted, height: 1.45)),
           const SizedBox(height: 14),
           AppCard(
@@ -49,12 +48,12 @@ class HelpScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tr('Example'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.invMuted)),
+                Text('Example', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.invMuted)),
                 const SizedBox(height: 6),
-                Text(tr('gym tomorrow after Maghrib #Health !high'),
+                Text('kal Maghrib ke baad gym #Health !high',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: c.orange, height: 1.35)),
                 const SizedBox(height: 6),
-                Text(tr('Creates “Gym” for tomorrow, 15 minutes after Maghrib, in Health, high priority.'),
+                Text('Creates “Gym” for tomorrow, 15 minutes after Maghrib, in Health, high priority.',
                     style: TextStyle(color: c.onInv, height: 1.45)),
               ],
             ),
@@ -73,10 +72,10 @@ class HelpScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           flex: 5,
-                          child: Text(tr(r.$1), style: TextStyle(fontWeight: FontWeight.w800, color: c.orangeText, height: 1.3)),
+                          child: Text(r.$1, style: TextStyle(fontWeight: FontWeight.w800, color: c.orangeText, height: 1.3)),
                         ),
                         const SizedBox(width: 12),
-                        Expanded(flex: 4, child: Text(tr(r.$2), style: TextStyle(color: c.ink, height: 1.3))),
+                        Expanded(flex: 4, child: Text(r.$2, style: TextStyle(color: c.ink, height: 1.3))),
                       ],
                     ),
                   ),

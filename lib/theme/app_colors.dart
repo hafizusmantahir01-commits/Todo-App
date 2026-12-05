@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// The app's color tokens: "Navy & Gold". Light mode is warm white with a
-/// navy header and gold buttons; dark mode is deep navy with gold.
+/// The app's own color tokens: skin + white + orange in light mode,
+/// black + orange in dark mode.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
@@ -15,7 +15,6 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.muted,
     required this.hero,
     required this.peach,
-    required this.onPeach,
     required this.peachText,
     required this.peachDeep,
     required this.glass,
@@ -37,82 +36,70 @@ class AppColors extends ThemeExtension<AppColors> {
 
   final bool dark;
   final Color bg, card, raised, line, border, ink, muted;
-
-  /// [peach] is the header color (navy), [onPeach] the text on it,
-  /// [peachText] the gold accent text on it. Names kept from earlier versions.
-  final Color hero, peach, onPeach, peachText, peachDeep, glass;
-
-  /// [orange] is the main accent (gold) used for buttons and highlights.
+  final Color hero, peach, peachText, peachDeep, glass;
   final Color orange, onOrange, orangeSoft, orangeText;
   final Color inv, onInv, invMuted, invLine, invRaised;
   final Color done, onDone, ring, track, danger;
 
   static const light = AppColors(
     dark: false,
-    bg: Color(0xFFF7F6F2),
+    bg: Color(0xFFFFF6EE),
     card: Color(0xFFFFFFFF),
-    raised: Color(0xFFEFEDE6),
-    line: Color(0xFFE8E5DC),
-    border: Color(0xFFDAD5C8),
-    ink: Color(0xFF14213D),
-    muted: Color(0xFF5D6475),
-    hero: Color(0xFFF7F6F2),
-    peach: Color(0xFF14213D),
-    onPeach: Color(0xFFFFFFFF),
-    peachText: Color(0xFFE9C46A),
-    peachDeep: Color(0xFF3E4C6E),
-    glass: Color(0x1FFFFFFF),
-    orange: Color(0xFFC9A227),
-    onOrange: Color(0xFF14213D),
-    orangeSoft: Color(0xFFF6EDCF),
-    orangeText: Color(0xFF7A5C05),
-    inv: Color(0xFF14213D),
-    onInv: Color(0xFFFFFFFF),
-    invMuted: Color(0xFFAAB3C8),
-    invLine: Color(0xFF2A3657),
-    invRaised: Color(0xFF1E2C4C),
-    done: Color(0xFF14213D),
+    raised: Color(0xFFFBEDE1),
+    line: Color(0xFFF2E4D8),
+    border: Color(0xFFEAD5C4),
+    ink: Color(0xFF1C1714),
+    muted: Color(0xFF6E625A),
+    hero: Color(0xFFFFE3CC),
+    peach: Color(0xFFFFE3CC),
+    peachText: Color(0xFF7A4524),
+    peachDeep: Color(0xFFE7B48C),
+    glass: Color(0x99FFFFFF),
+    orange: Color(0xFFF0672A),
+    onOrange: Color(0xFF1C1714),
+    orangeSoft: Color(0xFFFFE3CC),
+    orangeText: Color(0xFFB5420E),
+    inv: Color(0xFF1C1714),
+    onInv: Color(0xFFFFF3E8),
+    invMuted: Color(0xFFC9B8AA),
+    invLine: Color(0xFF3A302A),
+    invRaised: Color(0xFF2A221E),
+    done: Color(0xFF1C1714),
     onDone: Color(0xFFFFFFFF),
-    ring: Color(0xFFC9C3B3),
-    track: Color(0x2EFFFFFF),
+    ring: Color(0xFFCDB9A9),
+    track: Color(0x1F1C1714),
     danger: Color(0xFFB4232C),
   );
 
   static const darkTheme = AppColors(
     dark: true,
-    bg: Color(0xFF0A0F1C),
-    card: Color(0xFF121A2E),
-    raised: Color(0xFF1A243C),
-    line: Color(0xFF1F2A44),
-    border: Color(0xFF33405F),
-    ink: Color(0xFFEEF0F6),
-    muted: Color(0xFFA6AFC4),
-    hero: Color(0xFF0A0F1C),
-    peach: Color(0xFF121A2E),
-    onPeach: Color(0xFFEEF0F6),
-    peachText: Color(0xFFE9C46A),
-    peachDeep: Color(0xFF3A4566),
+    bg: Color(0xFF0E0C0B),
+    card: Color(0xFF1A1614),
+    raised: Color(0xFF241E1B),
+    line: Color(0xFF2A2320),
+    border: Color(0xFF3A302A),
+    ink: Color(0xFFFFF3E8),
+    muted: Color(0xFFBDAEA2),
+    hero: Color(0xFF0E0C0B),
+    peach: Color(0xFF1F1510),
+    peachText: Color(0xFFF5B48A),
+    peachDeep: Color(0xFF5A3A26),
     glass: Color(0x12FFFFFF),
-    orange: Color(0xFFE0B73E),
-    onOrange: Color(0xFF0A0F1C),
-    orangeSoft: Color(0xFF2E2A16),
-    orangeText: Color(0xFFF0CF6B),
-    inv: Color(0xFF1E2A46),
-    onInv: Color(0xFFEEF0F6),
-    invMuted: Color(0xFFA6AFC4),
-    invLine: Color(0xFF2C3958),
-    invRaised: Color(0xFF26324F),
-    done: Color(0xFFE0B73E),
-    onDone: Color(0xFF0A0F1C),
-    ring: Color(0xFF46516E),
-    track: Color(0x24EEF0F6),
+    orange: Color(0xFFFF7A36),
+    onOrange: Color(0xFF140D09),
+    orangeSoft: Color(0xFF3A2214),
+    orangeText: Color(0xFFFF9A5E),
+    inv: Color(0xFF1F1916),
+    onInv: Color(0xFFFFF3E8),
+    invMuted: Color(0xFFBDAEA2),
+    invLine: Color(0xFF352C27),
+    invRaised: Color(0xFF2A2320),
+    done: Color(0xFFFF7A36),
+    onDone: Color(0xFF140D09),
+    ring: Color(0xFF5A4C43),
+    track: Color(0x24FFF3E8),
     danger: Color(0xFFFF6B6B),
   );
-
-  /// Selected chip, tab or day. Black in light mode; in dark mode black would
-  /// vanish into the background, so orange is used instead.
-  Color get sel => dark ? orange : inv;
-  Color get onSel => dark ? onOrange : onInv;
 
   /// Soft background for a list or habit color.
   Color tintOf(Color c) => Color.lerp(c, card, dark ? 0.78 : 0.84)!;
@@ -134,13 +121,13 @@ extension AppColorsX on BuildContext {
   AppColors get c => Theme.of(this).extension<AppColors>() ?? AppColors.light;
 }
 
-/// List and habit colors.
+/// List and habit colors: all warm, no blue, green or purple.
 const listPalette = <int>[
-  0xFF2563EB, // blue
-  0xFF14213D, // navy
-  0xFFE11D48, // rose
-  0xFFD97706, // amber
-  0xFF0D9488, // teal
-  0xFFC9A227, // gold
-  0xFF6B7280, // stone
+  0xFFD9541A, // burnt orange
+  0xFF1C1714, // black
+  0xFFD14B5A, // rose
+  0xFFB7791F, // mustard
+  0xFF8A5A3C, // cinnamon
+  0xFFC99A2E, // gold
+  0xFF8A7F77, // stone
 ];

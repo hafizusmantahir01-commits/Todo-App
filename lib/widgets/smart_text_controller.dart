@@ -33,7 +33,7 @@ class SmartTextController extends TextEditingController {
     final (Color bg, Color fg) = switch (k) {
       TokenKind.date => (c.orangeSoft, c.orangeText),
       TokenKind.time => (c.orangeSoft, c.orangeText),
-      TokenKind.prayer => (c.sel, c.onSel),
+      TokenKind.prayer => (c.inv, c.onInv),
       TokenKind.list => (c.raised, c.ink),
       TokenKind.tag => (c.raised, c.ink),
       TokenKind.priority => (c.orange, c.onOrange),

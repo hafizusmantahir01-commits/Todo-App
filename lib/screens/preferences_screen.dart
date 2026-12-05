@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../data/store.dart';
-import '../l10n/strings.dart';
-import '../services/notifications.dart';
 import '../theme/app_colors.dart';
 import '../utils/prayer_times.dart';
-import '../widgets/city_picker.dart';
 import '../widgets/common.dart';
 import 'home_shell.dart';
 
@@ -21,8 +18,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   final store = AppStore.instance;
   final Set<String> _areas = {'Study', 'Work', 'Home', 'Health'};
   bool _prayers = true;
-  /// No city until the user picks one, so prayer times are never wrong by default.
-  String? _city;
+  String _city = 'lahore';
   late ThemeMode _theme;
 
   @override
@@ -31,17 +27,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     _theme = store.themeMode;
   }
 
-  bool get _needsCity => _prayers && _city == null;
-
-  Future<void> _finish() async {
-    // Ask once for notifications so reminders can work.
-    await Notifier.requestPermission();
-    if (!mounted) return;
+  void _finish() {
     store.completeOnboarding(
       name: store.userName,
       areas: _areas.isEmpty ? {'Work'} : _areas,
       prayers: _prayers,
-      city: _city ?? store.cityId,
+      city: _city,
       theme: _theme,
     );
     // Clear the setup screens so Back on Home closes the app.
@@ -67,20 +58,20 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
                 children: [
-                  Text(tr('Almost done.'),
+                  Text('Almost done.',
                       style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -1, color: c.ink, height: 1.15)),
                   const SizedBox(height: 8),
-                  Text(tr('You can change all of this later from your profile.'),
+                  Text('You can change all of this later from your profile.',
                       style: TextStyle(fontSize: 15, color: c.muted, height: 1.45)),
                   const SizedBox(height: 24),
-                  _label(c, tr('What will you plan here?')),
+                  _label(c, 'What will you plan here?'),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
                       for (final a in AppStore.areaNames)
                         ChoicePill(
-                          label: tr(a),
+                          label: a,
                           selected: _areas.contains(a),
                           onTap: () => setState(() => _areas.contains(a) ? _areas.remove(a) : _areas.add(a)),
                         ),
@@ -96,38 +87,32 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                           value: _prayers,
                           activeTrackColor: c.orange,
                           contentPadding: EdgeInsets.zero,
-                          title: Text(tr('Prayer times on my day'), style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
-                          subtitle: Text(tr('Worked out offline. No location needed.'), style: TextStyle(fontSize: 12.5, color: c.muted)),
+                          title: Text('Prayer times on my day', style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
+                          subtitle: Text('Worked out offline. No location needed.', style: TextStyle(fontSize: 12.5, color: c.muted)),
                           onChanged: (v) => setState(() => _prayers = v),
                         ),
                         if (_prayers)
                           Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: Material(
-                              color: _city == null ? c.orangeSoft : c.raised,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                                side: BorderSide(color: _city == null ? c.orange : Colors.transparent, width: 2),
-                              ),
+                              color: c.raised,
+                              borderRadius: BorderRadius.circular(14),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(14),
                                 onTap: () async {
-                                  final id = await showCityPicker(context, current: _city);
+                                  final id = await pickOption<String>(
+                                      context, 'Your city', [for (final ct in cities) OptionItem(ct.id, ct.name)], _city);
                                   if (id != null) setState(() => _city = id);
                                 },
                                 child: Padding(
                                   padding: const EdgeInsets.all(14),
                                   child: Row(
                                     children: [
-                                      Icon(Icons.location_city_rounded, size: 20, color: _city == null ? c.orangeText : c.muted),
+                                      Icon(Icons.location_city_rounded, size: 20, color: c.muted),
                                       const SizedBox(width: 10),
                                       Expanded(
-                                        child: Text(
-                                            _city == null
-                                                ? tr('Choose your city')
-                                                : tr('City: {name}', {'name': cityById(_city!).name}),
-                                            style: TextStyle(
-                                                fontWeight: FontWeight.w800, color: _city == null ? c.orangeText : c.ink)),
+                                        child: Text('City: ${cityById(_city).name}',
+                                            style: TextStyle(fontWeight: FontWeight.w700, color: c.ink)),
                                       ),
                                       Icon(Icons.expand_more_rounded, color: c.muted),
                                     ],
@@ -140,13 +125,13 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                     ),
                   ),
                   const SizedBox(height: 22),
-                  _label(c, tr('Look')),
+                  _label(c, 'Look'),
                   Row(
                     children: [
                       for (final m in const [(ThemeMode.light, 'Light'), (ThemeMode.dark, 'Dark'), (ThemeMode.system, 'Auto')]) ...[
                         Expanded(
                           child: ChoicePill(
-                            label: tr(m.$2),
+                            label: m.$2,
                             selected: _theme == m.$1,
                             onTap: () {
                               setState(() => _theme = m.$1);
@@ -165,26 +150,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
               child: SizedBox(
                 width: double.infinity,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_needsCity)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Text(
-                          tr('Choose your city so prayer times are right for you, or turn prayer times off.'),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.orangeText, height: 1.35),
-                        ),
-                      ),
-                    BigButton(
-                      label: tr('Start my day'),
-                      icon: Icons.arrow_forward_rounded,
-                      onPressed: _needsCity ? null : _finish,
-                    ),
-                  ],
-                ),
+                child: BigButton(label: 'Start my day', icon: Icons.arrow_forward_rounded, onPressed: _finish),
               ),
             ),
           ],

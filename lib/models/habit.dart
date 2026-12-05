@@ -19,7 +19,7 @@ class Habit {
   factory Habit.fromJson(Map<String, dynamic> j) => Habit(
         id: j['id'] as String,
         name: j['name'] as String? ?? 'Habit',
-        color: (j['color'] as num? ?? 0xFFC9A227).toInt(),
+        color: (j['color'] as num? ?? 0xFFF0672A).toInt(),
         target: (j['target'] as num? ?? 1).toInt(),
         log: (j['log'] as Map? ?? const {}).map((k, v) => MapEntry(k.toString(), (v as num).toInt())),
       );

@@ -1,4 +1,3 @@
-import '../l10n/strings.dart';
 import '../models/task.dart';
 import 'prayer_times.dart';
 
@@ -36,7 +35,7 @@ class ParsedTask {
   final Repeat? repeat;
   final Energy? energy;
 
-  /// For example "after:maghrib", when the time came from a prayer. Show it with [anchorLabel].
+  /// For example "after Maghrib", when the time came from a prayer.
   final String? anchor;
   final List<TokenSpan> spans;
 
@@ -55,7 +54,6 @@ class SmartParser {
     'fri': 5, 'friday': 5, 'juma': 5, 'jumma': 5,
     'sat': 6, 'saturday': 6, 'hafta': 6, 'haftay': 6,
     'sun': 7, 'sunday': 7, 'itwar': 7, 'itwaar': 7, 'itvaar': 7,
-    'پیر': 1, 'منگل': 2, 'بدھ': 3, 'جمعرات': 4, 'جمعہ': 5, 'ہفتہ': 6, 'اتوار': 7,
   };
 
   static const Map<String, int> _periods = {
@@ -63,7 +61,6 @@ class SmartParser {
     'dopahar': 14, 'dopehar': 14, 'dopher': 14, 'afternoon': 14,
     'shaam': 18, 'sham': 18, 'evening': 18,
     'raat': 21, 'night': 21,
-    'صبح': 9, 'دوپہر': 14, 'شام': 18, 'رات': 21,
   };
 
   static const Map<String, Prayer> _prayers = {
@@ -72,29 +69,14 @@ class SmartParser {
     'asr': Prayer.asr, 'asar': Prayer.asr,
     'maghrib': Prayer.maghrib, 'magrib': Prayer.maghrib,
     'isha': Prayer.isha, 'esha': Prayer.isha,
-    'فجر': Prayer.fajr, 'ظہر': Prayer.dhuhr, 'عصر': Prayer.asr, 'مغرب': Prayer.maghrib, 'عشاء': Prayer.isha, 'عشا': Prayer.isha,
   };
 
-  static const Set<String> _baje = {'baje', 'bje', 'bajay', 'bajy', 'بجے'};
-  static const Set<String> _after = {'baad', 'bad', 'after', 'بعد'};
-  static const Set<String> _before = {'pehle', 'pehlay', 'before', 'پہلے'};
-  static const Set<String> _joins = {'ke', 'se', 'k', 'کے', 'سے'};
-  static const Set<String> _fillers = {'ko', 'ke', 'ka', 'ki', 'at', 'on', 'pe', 'par', 'by', 'se', 'کو', 'کے', 'کا', 'کی', 'پر', 'سے'};
+  static const Set<String> _baje = {'baje', 'bje', 'bajay', 'bajy'};
+  static const Set<String> _after = {'baad', 'bad', 'after'};
+  static const Set<String> _before = {'pehle', 'pehlay', 'before'};
+  static const Set<String> _fillers = {'ko', 'ke', 'ka', 'ki', 'at', 'on', 'pe', 'par', 'by', 'se'};
 
   static final RegExp _timeRe = RegExp(r'^(\d{1,2})(?:[:.](\d{2}))?(am|pm|a|p)?$');
-
-  /// Urdu and Arabic digits to 0-9, one character for one, so positions stay the same.
-  static String _westernDigits(String s) {
-    const urdu = '۰۱۲۳۴۵۶۷۸۹';
-    const arabic = '٠١٢٣٤٥٦٧٨٩';
-    final b = StringBuffer();
-    for (final ch in s.split('')) {
-      final i = urdu.indexOf(ch);
-      final j = arabic.indexOf(ch);
-      b.write(i >= 0 ? '$i' : (j >= 0 ? '$j' : ch));
-    }
-    return b.toString();
-  }
 
   static DateTime _day(DateTime n, int plus) => DateTime(n.year, n.month, n.day + plus);
 
@@ -105,9 +87,9 @@ class SmartParser {
   }
 
   static Repeat? _repeatWord(String w) {
-    if (w == 'roz' || w == 'din' || w == 'day' || w == 'روز' || w == 'دن') return Repeat.daily;
-    if (w == 'hafte' || w == 'hafta' || w == 'haftay' || w == 'week' || w == 'ہفتے') return Repeat.weekly;
-    if (w == 'mahine' || w == 'maheene' || w == 'mahina' || w == 'month' || w == 'مہینے') return Repeat.monthly;
+    if (w == 'roz' || w == 'din' || w == 'day') return Repeat.daily;
+    if (w == 'hafte' || w == 'hafta' || w == 'haftay' || w == 'week') return Repeat.weekly;
+    if (w == 'mahine' || w == 'maheene' || w == 'mahina' || w == 'month') return Repeat.monthly;
     return null;
   }
 
@@ -120,7 +102,6 @@ class SmartParser {
     PrayerTimes? Function(DateTime day)? prayerTimes,
   }) {
     final n = now ?? DateTime.now();
-    input = _westernDigits(input);
     final matches = RegExp(r'\S+').allMatches(input).toList();
     final raw = matches.map((m) => m.group(0)!).toList();
     final lower = raw.map((t) => t.toLowerCase()).toList();
@@ -180,7 +161,7 @@ class SmartParser {
           continue;
         }
       }
-      if (w == 'urgent' || w == 'zaroori' || w == 'asap' || w == 'ضروری') {
+      if (w == 'urgent' || w == 'zaroori' || w == 'asap') {
         priority = Priority.high;
         mark(i, TokenKind.priority);
         continue;
@@ -216,7 +197,7 @@ class SmartParser {
           anchorPrayer = pr;
           anchorMode = 0;
           var take = 1;
-          if (_joins.contains(next) && (_after.contains(next2) || _before.contains(next2))) {
+          if ((next == 'ke' || next == 'se' || next == 'k') && (_after.contains(next2) || _before.contains(next2))) {
             anchorMode = _after.contains(next2) ? 1 : -1;
             take = 3;
           } else if (_after.contains(next) || _before.contains(next)) {
@@ -229,7 +210,7 @@ class SmartParser {
         }
       }
 
-      if ((w == 'har' || w == 'every' || w == 'ہر') && next.isNotEmpty) {
+      if ((w == 'har' || w == 'every') && next.isNotEmpty) {
         final r = _repeatWord(next);
         if (r != null) {
           repeat = r;
@@ -246,7 +227,7 @@ class SmartParser {
           continue;
         }
       }
-      if (w == 'daily' || w == 'rozana' || w == 'everyday' || w == 'روزانہ') {
+      if (w == 'daily' || w == 'rozana' || w == 'everyday') {
         repeat = Repeat.daily;
         mark(i, TokenKind.repeat);
         continue;
@@ -262,7 +243,7 @@ class SmartParser {
         continue;
       }
 
-      if (w == 'aaj' || w == 'aj' || w == 'today' || w == 'آج') {
+      if (w == 'aaj' || w == 'aj' || w == 'today') {
         date = _day(n, 0);
         mark(i, TokenKind.date);
         continue;
@@ -273,17 +254,17 @@ class SmartParser {
         mark(i, TokenKind.date);
         continue;
       }
-      if (w == 'kal' || w == 'tomorrow' || w == 'tmrw' || w == 'tmr' || w == 'کل') {
+      if (w == 'kal' || w == 'tomorrow' || w == 'tmrw' || w == 'tmr') {
         date = _day(n, 1);
         mark(i, TokenKind.date);
         continue;
       }
-      if (w == 'parson' || w == 'parso' || w == 'parsoon' || w == 'پرسوں') {
+      if (w == 'parson' || w == 'parso' || w == 'parsoon') {
         date = _day(n, 2);
         mark(i, TokenKind.date);
         continue;
       }
-      if ((w == 'next' || w == 'agle' || w == 'agly' || w == 'اگلے') && (next == 'week' || next == 'hafte' || next == 'haftay' || next == 'ہفتے')) {
+      if ((w == 'next' || w == 'agle' || w == 'agly') && (next == 'week' || next == 'hafte' || next == 'haftay')) {
         date = _day(n, 7);
         mark(i, TokenKind.date, 2);
         i++;
@@ -301,7 +282,7 @@ class SmartParser {
         i += 2;
         continue;
       }
-      if (int.tryParse(w) != null && (next == 'din' || next == 'دن') && (next2 == 'baad' || next2 == 'bad' || next2 == 'بعد')) {
+      if (int.tryParse(w) != null && next == 'din' && (next2 == 'baad' || next2 == 'bad')) {
         date = _day(n, int.parse(w));
         mark(i, TokenKind.date, 3);
         i += 2;
@@ -321,7 +302,7 @@ class SmartParser {
         continue;
       }
 
-      if ((w == 'sadhe' || w == 'saade' || w == 'sade' || w == 'ساڑھے') && int.tryParse(next) != null && _baje.contains(next2)) {
+      if ((w == 'sadhe' || w == 'saade' || w == 'sade') && int.tryParse(next) != null && _baje.contains(next2)) {
         final h = int.parse(next);
         if (h >= 1 && h <= 12) {
           hour = h;
@@ -409,7 +390,7 @@ class SmartParser {
       }
       due = at;
       hasTime = true;
-      anchor = '${anchorMode == 1 ? 'after' : (anchorMode == -1 ? 'before' : 'at')}:${anchorPrayer.name}';
+      anchor = '${anchorMode == 1 ? 'after' : (anchorMode == -1 ? 'before' : 'at')} ${anchorPrayer.label}';
     } else if (finalHour != null) {
       hasTime = true;
       if (date != null) {
@@ -457,20 +438,4 @@ class SmartParser {
       spans: spans,
     );
   }
-}
-
-/// Readable text for an anchor code such as "after:maghrib".
-String anchorLabel(String code) {
-  final parts = code.split(':');
-  if (parts.length != 2) return code;
-  Prayer? p;
-  for (final x in Prayer.values) {
-    if (x.name == parts[1]) p = x;
-  }
-  if (p == null) return code;
-  return switch (parts[0]) {
-    'after' => tr('After {p}', {'p': p.label}),
-    'before' => tr('Before {p}', {'p': p.label}),
-    _ => tr('At {p}', {'p': p.label}),
-  };
 }

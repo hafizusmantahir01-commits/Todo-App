@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../data/store.dart';
-import '../l10n/strings.dart';
 import '../theme/app_colors.dart';
 import '../widgets/common.dart';
 import '../widgets/day_arc.dart';
@@ -65,28 +63,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     const SizedBox(width: 10),
                     Text('Todo App', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: c.ink)),
                     const Spacer(),
-                    TextButton.icon(
-                      onPressed: () async {
-                        final l = await pickOption<Lang>(
-                          context,
-                          tr('Language'),
-                          [for (final l in Lang.values) OptionItem(l, l.nativeName)],
-                          AppStore.instance.lang,
-                        );
-                        if (l != null) {
-                          AppStore.instance.setSettings(language: l);
-                          setState(() {});
-                        }
-                      },
-                      style: TextButton.styleFrom(foregroundColor: c.ink),
-                      icon: const Icon(Icons.translate_rounded, size: 18),
-                      label: Text(AppStore.instance.lang.nativeName, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    ),
                     if (!last)
                       TextButton(
                         onPressed: _toProfile,
                         style: TextButton.styleFrom(foregroundColor: c.ink),
-                        child: Text(tr('Skip'), style: TextStyle(fontWeight: FontWeight.w700)),
+                        child: const Text('Skip', style: TextStyle(fontWeight: FontWeight.w700)),
                       ),
                   ],
                 ),
@@ -95,20 +76,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: PageView(
                   controller: _pc,
                   onPageChanged: (i) => setState(() => _page = i),
-                  children: [
+                  children: const [
                     _Page(
-                      title: tr('Type like you talk.'),
-                      body: tr('Write “gym tomorrow 6pm” and the date, time and list fill in by themselves. English, Urdu or Roman Urdu, all work.'),
+                      title: 'Type like you talk.',
+                      body: 'Write “kal shaam 6 baje gym” and the date, time and list fill in by themselves. English or Roman Urdu, both work.',
                       art: _TypingDemo(),
                     ),
                     _Page(
-                      title: tr('Plan around your day.'),
-                      body: tr('Tie tasks to prayer times: “Zuhr se pehle”, “Maghrib ke baad”. Times are worked out on your phone, no internet needed.'),
+                      title: 'Plan around your day.',
+                      body: 'Tie tasks to prayer times: “Zuhr se pehle”, “Maghrib ke baad”. Times are worked out on your phone, no internet needed.',
                       art: _ArcDemo(),
                     ),
                     _Page(
-                      title: tr('Build habits. Close the day.'),
-                      body: tr('Track small daily habits, focus with a timer you set yourself, and wrap up each evening in one minute.'),
+                      title: 'Build habits. Close the day.',
+                      body: 'Track small daily habits, focus with a timer you set yourself, and wrap up each evening in one minute.',
                       art: _HabitsDemo(),
                     ),
                   ],
@@ -131,7 +112,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                     const Spacer(),
                     BigButton(
-                      label: last ? tr('Set up profile') : tr('Next'),
+                      label: last ? 'Set up profile' : 'Next',
                       icon: Icons.arrow_forward_rounded,
                       onPressed: _next,
                     ),
@@ -236,7 +217,7 @@ class _TypingDemoState extends State<_TypingDemo> {
             ),
           ),
         );
-    const health = Color(0xFFE11D48);
+    const health = Color(0xFFD14B5A);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -250,17 +231,17 @@ class _TypingDemoState extends State<_TypingDemo> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(tr('New task'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.muted)),
+              Text('New task', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.muted)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 4,
                 runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  word(tr('tomorrow'), 1, c.orangeSoft, c.orangeText),
-                  word(tr('6pm'), 2, c.sel, c.onSel),
-                  word(tr('gym'), 99, c.card, c.ink),
-                  word(tr('#Health'), 3, c.tintOf(health), c.textOf(health)),
+                  word('kal', 1, c.orangeSoft, c.orangeText),
+                  word('shaam 6 baje', 2, c.inv, c.onInv),
+                  word('gym', 99, c.card, c.ink),
+                  word('#Health', 3, c.tintOf(health), c.textOf(health)),
                 ],
               ),
               const SizedBox(height: 12),
@@ -268,11 +249,11 @@ class _TypingDemoState extends State<_TypingDemo> {
                 height: 34,
                 child: Row(
                   children: [
-                    chip(tr('Tomorrow'), 1, c.orangeSoft, c.orangeText),
+                    chip('Tomorrow', 1, c.orangeSoft, c.orangeText),
                     const SizedBox(width: 8),
-                    chip(tr('6:00 PM'), 2, c.sel, c.onSel),
+                    chip('6:00 PM', 2, c.inv, c.onInv),
                     const SizedBox(width: 8),
-                    chip(tr('Health'), 3, c.tintOf(health), c.textOf(health)),
+                    chip('Health', 3, c.tintOf(health), c.textOf(health)),
                   ],
                 ),
               ),
@@ -299,8 +280,8 @@ class _TypingDemoState extends State<_TypingDemo> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(tr('Gym'), style: TextStyle(fontWeight: FontWeight.w800, color: c.onInv)),
-                      Text(tr('Tomorrow · 6:00 PM · Health'), style: TextStyle(fontSize: 12.5, color: c.invMuted)),
+                      Text('Gym', style: TextStyle(fontWeight: FontWeight.w800, color: c.onInv)),
+                      Text('Tomorrow · 6:00 PM · Health', style: TextStyle(fontSize: 12.5, color: c.invMuted)),
                     ],
                   ),
                 ),
@@ -342,21 +323,21 @@ class _ArcDemo extends StatelessWidget {
         DayArc(
           height: 190,
           sun: 0.3,
-          markers: [
-            ArcMarker(0, tr('Fajr'), passed: true),
-            ArcMarker(0.5, tr('Zuhr')),
-            ArcMarker(0.72, tr('Asr')),
-            ArcMarker(0.88, tr('Maghrib')),
-            ArcMarker(1, tr('Isha')),
+          markers: const [
+            ArcMarker(0, 'Fajr', passed: true),
+            ArcMarker(0.5, 'Zuhr'),
+            ArcMarker(0.72, 'Asr'),
+            ArcMarker(0.88, 'Maghrib'),
+            ArcMarker(1, 'Isha'),
           ],
           center: Text('10:00',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: c.ink, letterSpacing: -1)),
         ),
         const SizedBox(height: 8),
-        row(tr('After Fajr'), tr('Quran, one page')),
-        row(tr('Before Zuhr'), tr('Submit assignment')),
-        row(tr('After Maghrib'), tr('Gym, legs day'), dark: true),
+        row('After Fajr', 'Quran, one page'),
+        row('Before Zuhr', 'Submit assignment'),
+        row('After Maghrib', 'Gym, legs day', dark: true),
       ],
     );
   }
@@ -417,16 +398,16 @@ class _HabitsDemo extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(tr('Your day, wrapped'), style: TextStyle(fontWeight: FontWeight.w800, color: c.onInv, fontSize: 16)),
-                    Text(tr('5 tasks · 1h 40m focus · 4/5 habits'), style: TextStyle(fontSize: 12.5, color: c.invMuted)),
+                    Text('Your day, wrapped', style: TextStyle(fontWeight: FontWeight.w800, color: c.onInv, fontSize: 16)),
+                    Text('5 tasks · 1h 40m focus · 4/5 habits', style: TextStyle(fontSize: 12.5, color: c.invMuted)),
                   ],
                 ),
               ),
             ],
           ),
         ),
-        habit(tr('Namaz on time'), tr('12 days'), 7),
-        habit(tr('Read 10 pages'), tr('3 days'), 4),
+        habit('Namaz on time', '12 days', 7),
+        habit('Read 10 pages', '3 days', 4),
       ],
     );
   }

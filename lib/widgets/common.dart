@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/strings.dart';
 import '../models/task.dart';
 import '../theme/app_colors.dart';
 import '../utils/dates.dart';
@@ -128,7 +127,7 @@ class CheckBoxSquare extends StatelessWidget {
     return Semantics(
       button: true,
       checked: done,
-      label: done ? tr('Mark as not done') : tr('Mark as done'),
+      label: done ? 'Mark as not done' : 'Mark as done',
       child: InkResponse(
         onTap: onTap,
         radius: 24,
@@ -183,13 +182,13 @@ class ChoicePill extends StatelessWidget {
     final Color fg;
     final Color side;
     if (selected) {
-      bg = soft ? c.orange : c.sel;
-      fg = soft ? c.onOrange : c.onSel;
+      bg = soft ? c.orange : c.inv;
+      fg = soft ? c.onOrange : c.onInv;
       side = bg;
     } else if (soft) {
       bg = c.orangeSoft;
-      fg = c.orangeText;
-      side = c.orange.withValues(alpha: 0.45);
+      fg = c.peachText;
+      side = c.peachDeep;
     } else {
       bg = c.card;
       fg = c.ink;
@@ -201,14 +200,7 @@ class ChoicePill extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: LayoutBuilder(builder: (context, box) {
-          final bounded = box.hasBoundedWidth;
-          final text = Text(
-            label,
-            maxLines: 1,
-            style: TextStyle(color: fg, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, fontSize: 13.5, height: 1.2),
-          );
-          return Container(
+        child: Container(
           height: 42,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
@@ -220,15 +212,13 @@ class ChoicePill extends StatelessWidget {
                 Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, borderRadius: BorderRadius.circular(3))),
                 const SizedBox(width: 7),
               ],
-              if (bounded)
-                // In a fixed-width spot, long labels shrink a little instead of overflowing.
-                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: text))
-              else
-                text,
+              Text(
+                label,
+                style: TextStyle(color: fg, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, fontSize: 13.5, height: 1.2),
+              ),
             ],
           ),
-        );
-        }),
+        ),
       ),
     );
   }
@@ -258,10 +248,7 @@ class BigButton extends StatelessWidget {
           foregroundColor: fg,
           disabledBackgroundColor: c.raised,
           disabledForegroundColor: c.muted,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: !primary && c.dark ? BorderSide(color: c.invLine, width: 1.5) : BorderSide.none,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           padding: const EdgeInsets.symmetric(horizontal: 22),
           textStyle: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 16, fontWeight: FontWeight.w800),
         ),
@@ -313,7 +300,7 @@ class EmptyState extends StatelessWidget {
 
 String dueLabel(Task t) {
   final d = t.due;
-  if (d == null) return tr('No date');
+  if (d == null) return 'No date';
   return t.hasTime ? '${relDay(d)}, ${fmtTime(d)}' : relDay(d);
 }
 
@@ -372,8 +359,5 @@ void toast(BuildContext context, String message, {String? actionLabel, VoidCallb
   m.showSnackBar(SnackBar(
     content: Text(message),
     action: actionLabel == null ? null : SnackBarAction(label: actionLabel, onPressed: onAction ?? () {}),
-    // Hide by itself after a few seconds, even with an Undo button.
-    persist: false,
-    duration: Duration(seconds: actionLabel == null ? 2 : 3),
   ));
 }

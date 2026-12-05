@@ -1,16 +1,13 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../l10n/strings.dart';
 import '../models/habit.dart';
 import '../models/task.dart';
 import '../theme/app_colors.dart';
 import '../utils/dates.dart';
-import '../utils/hijri.dart';
 import '../utils/prayer_times.dart';
 
 /// Single source of truth for the app. Everything is saved on the device only.
@@ -43,68 +40,22 @@ class AppStore extends ChangeNotifier {
   // Profile picture: 'initial' (first letter), 'avatar' (built-in picture) or 'photo'.
   String avatarKind = 'initial';
   int avatarIndex = 0;
-  int avatarColor = 0xFFF6EDCF;
+  int avatarColor = 0xFFF0672A;
   String? photoPath;
-
-  /// The custom avatar the user built (see AvatarSpec), as JSON.
-  String? avatarSpec;
-
-  // Language
-  Lang lang = Lang.en;
-
-  // Reminders and notifications
-  bool remindersOn = true;
-  int defaultReminder = 15;
-  bool prayerAlerts = false;
-  Set<String> prayerAlertSet = {'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'};
-  bool morningSummary = true;
-  int morningHour = 8;
-  bool weeklyReminder = true;
-
-  // Ramzan: 'auto' follows the Hijri calendar, or 'on' / 'off'.
-  String ramzanMode = 'auto';
-  int hijriOffset = 0;
-
-  /// First day of the week: DateTime.monday (default), DateTime.saturday or DateTime.sunday.
-  int weekStart = DateTime.monday;
-
-  // Home-screen widget: what it shows ('top3', 'next', 'prayer', 'habits') and its look ('navy', 'light', 'gold').
-  String widgetContent = 'top3';
-  String widgetStyle = 'navy';
-
-  // Phone calendar and focus sound
-  bool calendarOn = false;
-  String focusSound = 'off';
-
-  /// Week start (yyyy-mm-dd of Monday) to up to three goals.
-  Map<String, List<String>> weekGoals = {};
-
-  /// Called (once, shortly) after data or settings change: reminders and widget refresh.
-  static void Function()? afterChange;
-  Timer? _debounce;
-
-  void _scheduleSideEffects() {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 700), () => afterChange?.call());
-  }
-
-  HijriDate hijriFor(DateTime d) => HijriDate.fromDate(d, offsetDays: hijriOffset);
-
-  bool get isRamzan => ramzanMode == 'on' || (ramzanMode == 'auto' && hijriFor(DateTime.now()).isRamadan);
 
   static const areaNames = ['Study', 'Work', 'Home', 'Health', 'Shopping', 'Deen'];
   static const _areaColors = {
-    'Study': 0xFF2563EB,
-    'Work': 0xFF14213D,
-    'Home': 0xFFD97706,
-    'Health': 0xFFE11D48,
-    'Shopping': 0xFF0D9488,
-    'Deen': 0xFFC9A227,
+    'Study': 0xFFD9541A,
+    'Work': 0xFF1C1714,
+    'Home': 0xFFB7791F,
+    'Health': 0xFFD14B5A,
+    'Shopping': 0xFF8A5A3C,
+    'Deen': 0xFFC99A2E,
   };
 
   static List<TaskList> listsFor(Iterable<String> areas) => [
-        TaskList(id: 'inbox', name: tr('Inbox'), color: 0xFF6B7280),
-        for (final a in areas) TaskList(id: a.toLowerCase(), name: tr(a), color: _areaColors[a] ?? listPalette.last),
+        TaskList(id: 'inbox', name: 'Inbox', color: 0xFF8A7F77),
+        for (final a in areas) TaskList(id: a.toLowerCase(), name: a, color: _areaColors[a] ?? listPalette.last),
       ];
 
   City get city => cityById(cityId);
@@ -131,10 +82,6 @@ class AppStore extends ChangeNotifier {
         }
         final f = j['focus'];
         if (f is Map) focusByDay = f.map((k, v) => MapEntry(k.toString(), (v as num).toInt()));
-        final g = j['weekGoals'];
-        if (g is Map) {
-          weekGoals = g.map((k, v) => MapEntry(k.toString(), (v as List).map((e) => e.toString()).toList()));
-        }
       }
     } catch (_) {
       tasks = [];
@@ -156,159 +103,8 @@ class AppStore extends ChangeNotifier {
     longBreakMinutes = p.getInt('longBreak') ?? 15;
     avatarKind = p.getString('avatarKind') ?? 'initial';
     avatarIndex = p.getInt('avatarIndex') ?? 0;
-    avatarColor = p.getInt('avatarColor') ?? 0xFFF6EDCF;
+    avatarColor = p.getInt('avatarColor') ?? 0xFFF0672A;
     photoPath = p.getString('photoPath');
-    avatarSpec = p.getString('avatarSpec');
-    lang = enumByName(Lang.values, p.getString('lang'), Lang.en);
-    currentLang = lang;
-    remindersOn = p.getBool('remindersOn') ?? true;
-    defaultReminder = p.getInt('defaultReminder') ?? 15;
-    prayerAlerts = p.getBool('prayerAlerts') ?? false;
-    final pa = p.getStringList('prayerAlertSet');
-    if (pa != null) prayerAlertSet = pa.toSet();
-    morningSummary = p.getBool('morningSummary') ?? true;
-    morningHour = p.getInt('morningHour') ?? 8;
-    weeklyReminder = p.getBool('weeklyReminder') ?? true;
-    ramzanMode = p.getString('ramzanMode') ?? 'auto';
-    hijriOffset = p.getInt('hijriOffset') ?? 0;
-    calendarOn = p.getBool('calendarOn') ?? false;
-    focusSound = p.getString('focusSound') ?? 'off';
-    weekStart = p.getInt('weekStart') ?? DateTime.monday;
-    widgetContent = p.getString('widgetContent') ?? 'top3';
-    widgetStyle = p.getString('widgetStyle') ?? 'navy';
-  }
-
-  /// Saves any of the extra settings and refreshes reminders.
-  void setSettings({
-    Lang? language,
-    bool? reminders,
-    int? reminderMinutes,
-    bool? prayerAlertsOn,
-    Set<String>? prayerSet,
-    bool? morning,
-    int? morningAt,
-    bool? weekly,
-    String? ramzan,
-    int? hijriAdjust,
-    bool? calendar,
-    String? sound,
-    int? weekStartDay,
-    String? widgetShows,
-    String? widgetLook,
-  }) {
-    final p = _prefs;
-    if (language != null) {
-      lang = language;
-      currentLang = language;
-      p?.setString('lang', language.name);
-    }
-    if (reminders != null) {
-      remindersOn = reminders;
-      p?.setBool('remindersOn', reminders);
-    }
-    if (reminderMinutes != null) {
-      defaultReminder = reminderMinutes;
-      p?.setInt('defaultReminder', reminderMinutes);
-    }
-    if (prayerAlertsOn != null) {
-      prayerAlerts = prayerAlertsOn;
-      p?.setBool('prayerAlerts', prayerAlertsOn);
-    }
-    if (prayerSet != null) {
-      prayerAlertSet = prayerSet;
-      p?.setStringList('prayerAlertSet', prayerSet.toList());
-    }
-    if (morning != null) {
-      morningSummary = morning;
-      p?.setBool('morningSummary', morning);
-    }
-    if (morningAt != null) {
-      morningHour = morningAt;
-      p?.setInt('morningHour', morningAt);
-    }
-    if (weekly != null) {
-      weeklyReminder = weekly;
-      p?.setBool('weeklyReminder', weekly);
-    }
-    if (ramzan != null) {
-      ramzanMode = ramzan;
-      p?.setString('ramzanMode', ramzan);
-    }
-    if (hijriAdjust != null) {
-      hijriOffset = hijriAdjust;
-      p?.setInt('hijriOffset', hijriAdjust);
-    }
-    if (calendar != null) {
-      calendarOn = calendar;
-      p?.setBool('calendarOn', calendar);
-    }
-    if (sound != null) {
-      focusSound = sound;
-      p?.setString('focusSound', sound);
-    }
-    if (weekStartDay != null) {
-      weekStart = weekStartDay;
-      p?.setInt('weekStart', weekStartDay);
-    }
-    if (widgetShows != null) {
-      widgetContent = widgetShows;
-      p?.setString('widgetContent', widgetShows);
-    }
-    if (widgetLook != null) {
-      widgetStyle = widgetLook;
-      p?.setString('widgetStyle', widgetLook);
-    }
-    notifyListeners();
-    _scheduleSideEffects();
-  }
-
-  // ---------------- Weekly goals ----------------
-  /// The first day of the week that contains [d], following [weekStart].
-  DateTime startOfWeek(DateTime d) {
-    final back = (d.weekday - weekStart) % 7;
-    return DateTime(d.year, d.month, d.day - back);
-  }
-
-  /// The 7 days of the week that contains [d].
-  List<DateTime> weekOf(DateTime d) {
-    final s = startOfWeek(d);
-    return [for (var i = 0; i < 7; i++) DateTime(s.year, s.month, s.day + i)];
-  }
-
-  String weekKey(DateTime d) => dayKey(startOfWeek(d));
-
-  List<String> goalsFor(DateTime weekDay) => weekGoals[weekKey(weekDay)] ?? const [];
-
-  void setGoals(DateTime weekDay, List<String> goals) {
-    weekGoals[weekKey(weekDay)] = goals.where((g) => g.trim().isNotEmpty).toList();
-    _changed();
-  }
-
-  // ---------------- Backup ----------------
-  /// Replaces all data with a backup made by [exportJson]. Returns false if the file is not a backup.
-  bool importJson(String raw) {
-    try {
-      final j = jsonDecode(raw) as Map<String, dynamic>;
-      if (j['tasks'] is! List || j['lists'] is! List) return false;
-      List<Map<String, dynamic>> maps(Object? v) =>
-          (v as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
-      final newTasks = maps(j['tasks']).map(Task.fromJson).toList();
-      final newLists = maps(j['lists']).map(TaskList.fromJson).toList();
-      final newHabits = maps(j['habits']).map(Habit.fromJson).toList();
-      final logs = j['dayLogs'];
-      final focus = j['focusMinutesByDay'];
-      tasks = newTasks;
-      if (newLists.isNotEmpty) lists = newLists;
-      habits = newHabits;
-      dayLogs = logs is Map
-          ? logs.map((k, v) => MapEntry(k.toString(), DayLog.fromJson(Map<String, dynamic>.from(v as Map))))
-          : {};
-      focusByDay = focus is Map ? focus.map((k, v) => MapEntry(k.toString(), (v as num).toInt())) : {};
-      _changed();
-      return true;
-    } catch (_) {
-      return false;
-    }
   }
 
   void _persist() {
@@ -320,7 +116,6 @@ class AppStore extends ChangeNotifier {
         'habits': habits.map((h) => h.toJson()).toList(),
         'dayLogs': dayLogs.map((k, v) => MapEntry(k, v.toJson())),
         'focus': focusByDay,
-        'weekGoals': weekGoals,
       }),
     );
   }
@@ -328,42 +123,20 @@ class AppStore extends ChangeNotifier {
   void _changed() {
     _persist();
     notifyListeners();
-    _scheduleSideEffects();
   }
 
   // ---------------- Settings ----------------
-  /// A fresh install that got old settings back (phone backup, or installed over
-  /// an old copy from another install) shows the welcome screens again.
-  void checkInstall(int installedAt) {
-    final p = _prefs;
-    if (p == null || installedAt <= 0) return;
-    final saved = p.getInt('installedAt');
-    if (saved != null && saved != installedAt && onboarded) {
-      onboarded = false;
-      p.setBool('onboarded', false);
-    }
-    p.setInt('installedAt', installedAt);
-  }
-
-  /// Shows the welcome and setup screens again on next start. Tasks are kept.
-  void restartIntro() {
-    onboarded = false;
-    _prefs?.setBool('onboarded', false);
-  }
-
   /// Saves the profile picture choice.
-  void setAvatar({required String kind, int? index, int? color, String? photo, String? spec}) {
+  void setAvatar({required String kind, int? index, int? color, String? photo}) {
     avatarKind = kind;
     if (index != null) avatarIndex = index;
     if (color != null) avatarColor = color;
     if (photo != null) photoPath = photo;
-    if (spec != null) avatarSpec = spec;
     final p = _prefs;
     p?.setString('avatarKind', avatarKind);
     p?.setInt('avatarIndex', avatarIndex);
     p?.setInt('avatarColor', avatarColor);
     if (photoPath != null) p?.setString('photoPath', photoPath!);
-    if (avatarSpec != null) p?.setString('avatarSpec', avatarSpec!);
     notifyListeners();
   }
 
@@ -402,7 +175,6 @@ class AppStore extends ChangeNotifier {
   }
 
   void setPrayer({bool? on, String? city, bool? hanafiAsr}) {
-    _scheduleSideEffects();
     if (on != null) {
       prayerOn = on;
       _prefs?.setBool('prayerOn', on);
@@ -613,12 +385,6 @@ class AppStore extends ChangeNotifier {
     } else {
       h.log[k] = next;
     }
-    _changed();
-  }
-
-  /// Clears one day of a habit so it can be done again from zero.
-  void resetHabitDay(Habit h, DateTime day) {
-    h.log.remove(dayKey(day));
     _changed();
   }
 

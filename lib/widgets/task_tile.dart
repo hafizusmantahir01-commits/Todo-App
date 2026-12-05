@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../l10n/strings.dart';
 import '../data/store.dart';
 import '../models/task.dart';
 import '../screens/task_detail_screen.dart';
@@ -22,7 +21,7 @@ class TaskTile extends StatelessWidget {
     final oldRepeat = task.repeat;
     HapticFeedback.mediumImpact();
     final spawned = store.toggleDone(task);
-    toast(context, wasDone ? tr('Marked as not done') : tr('Done: {title}', {'title': task.title}), actionLabel: tr('Undo'), onAction: () {
+    toast(context, wasDone ? 'Marked as not done' : 'Done: ${task.title}', actionLabel: 'Undo', onAction: () {
       if (wasDone) {
         store.toggleDone(task);
       } else {
@@ -35,7 +34,7 @@ class TaskTile extends StatelessWidget {
     final store = AppStore.instance;
     HapticFeedback.mediumImpact();
     final index = store.deleteTask(task);
-    toast(context, tr('Task deleted'), actionLabel: tr('Undo'), onAction: () => store.restoreTask(task, index));
+    toast(context, 'Task deleted', actionLabel: 'Undo', onAction: () => store.restoreTask(task, index));
   }
 
   @override
@@ -54,7 +53,7 @@ class TaskTile extends StatelessWidget {
           color: overdue ? c.orangeText : null,
         ),
       IconText(dot: Color(list.color), text: list.name),
-      if (task.priority == Priority.high) IconText(icon: Icons.flag_rounded, text: tr('High'), color: c.orangeText),
+      if (task.priority == Priority.high) IconText(icon: Icons.flag_rounded, text: 'High', color: c.orangeText),
       if (task.subtasks.isNotEmpty) IconText(icon: Icons.checklist_rounded, text: '${task.subDone}/${task.subtasks.length}'),
       if (task.repeat != Repeat.none) IconText(icon: Icons.repeat_rounded, text: task.repeat.label),
     ];
@@ -66,14 +65,14 @@ class TaskTile extends StatelessWidget {
         background: _SwipeBg(
           left: true,
           icon: task.done ? Icons.undo_rounded : Icons.check_rounded,
-          label: task.done ? tr('Not done') : tr('Done'),
+          label: task.done ? 'Not done' : 'Done',
           color: c.orange,
           fg: c.onOrange,
         ),
         secondaryBackground: _SwipeBg(
           left: false,
           icon: Icons.delete_outline_rounded,
-          label: tr('Delete'),
+          label: 'Delete',
           color: c.danger,
           fg: Colors.white,
         ),
